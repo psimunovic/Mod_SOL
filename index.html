@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura BPM, Ciclo de Vida y Estrategia CANVAS | Manual Ejecutivo TI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#172033',
+                            950: '#0a0f1c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for Executive Aesthetics */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Sticky Note Styles for Interactive Canvas */
+        .sticky-note {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sticky-note:hover {
+            transform: translateY(-2px) rotate(0.5deg);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Print Optimization */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white flex flex-col min-h-screen">
+
+    <!-- Top Executive Header -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Left: Mobile Menu & Brand -->
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white focus:outline-none" aria-label="Abrir índice">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <a href="#page-1" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-base sm:text-lg tracking-tight block leading-none">Enterprise<span class="text-emerald-400">Arch</span> Playbook</span>
+                        <span class="text-[11px] text-slate-400 font-medium tracking-wider uppercase hidden sm:block">BPM · Lifecycle · CANVAS TI</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Center: Instant Search Bar -->
+            <div class="flex-1 max-w-md relative hidden md:block">
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" id="globalSearchInput" placeholder="Buscar en las 40 páginas (ej. BPMN, Ishikawa, LTV, MVP)..." class="w-full bg-slate-800/90 text-sm text-white placeholder-slate-400 pl-10 pr-4 py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+                </div>
+                <!-- Search Dropdown Results -->
+                <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 max-h-96 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- Right: Quick Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openCanvasModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                    <span class="hidden sm:inline">Simulador CANVAS</span>
+                    <span class="sm:hidden">CANVAS</span>
+                </button>
+                <button onclick="openGithubModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+                    <span class="hidden xl:inline">Paquete GitHub</span>
+                    <span class="xl:hidden">GitHub</span>
+                </button>
+            </div>
+        </div>
+        <!-- Reading Progress Bar -->
+        <div class="w-full bg-slate-800 h-1">
+            <div id="readingProgressBar" class="bg-gradient-to-r from-indigo-500 via-blue-400 to-emerald-400 h-1 transition-all duration-300" style="width: 2.5%"></div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="max-w-[1600px] w-full mx-auto flex-1 flex relative">
+
+        <!-- Sidebar Navigation (40 Pages Index) -->
+        <aside id="sidebarNav" class="fixed inset-y-0 left-0 z-30 w-80 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-300 ease-in-out flex flex-col h-[calc(100vh-4.25rem)] lg:sticky lg:top-[4.25rem] no-print">
+            <!-- Mobile Search inside Sidebar -->
+            <div class="p-3 border-b border-slate-100 md:hidden">
+                <input type="text" id="mobileSearchInput" placeholder="Filtrar índice de 40 páginas..." class="w-full bg-slate-100 text-sm px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- Index Header -->
+            <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Índice Ejecutivo (40 Págs)</span>
+                <span id="sidebarPageBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">1 / 40</span>
+            </div>
+
+            <!-- Scrollable TOC Tree -->
+            <div id="tocContainer" class="flex-1 overflow-y-auto p-3 space-y-4">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </aside>
+
+        <!-- Mobile Backdrop -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Main Reading Canvas -->
+        <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-6 sm:py-8 flex flex-col justify-between">
+            
+            <!-- Top Page Controls & Breadcrumb -->
+            <div class="max-w-4xl w-full mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 no-print">
+                <div id="breadcrumbModule" class="flex items-center gap-2 text-xs sm:text-sm font-medium text-indigo-600">
+                    <!-- Dynamic Module Tag -->
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <label for="pageSelector" class="text-xs font-medium text-slate-500 hidden sm:inline">Ir a página:</label>
+                    <select id="pageSelector" class="bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                        <!-- Options 1 to 40 populated by JS -->
+                    </select>
+                    <button onclick="copyShareLink()" title="Copiar enlace directo a esta página" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg border border-slate-200 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Page Article Container -->
+            <article id="pageContentContainer" class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/90 p-6 sm:p-10 lg:p-12 transition-all">
+                <!-- Dynamic Content Injected Here -->
+            </article>
+
+            <!-- Bottom Pagination Bar -->
+            <nav class="max-w-4xl w-full mx-auto mt-8 pt-6 border-t border-slate-200 flex items-center justify-between gap-4 no-print" aria-label="Paginación">
+                <button id="prevPageBtn" onclick="navigatePage(currentPage - 1)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 hover:border-slate-400 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    <span>Anterior</span>
+                </button>
+
+                <div class="text-center">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 block font-semibold">Página</span>
+                    <span id="bottomPageIndicator" class="font-display font-bold text-slate-800 text-base sm:text-lg">1 de 40</span>
+                </div>
+
+                <button id="nextPageBtn" onclick="navigatePage(currentPage + 1)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-indigo-600 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-sm cursor-pointer">
+                    <span>Siguiente</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </nav>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification Box -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium pointer-events-none">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toastMessage">Enlace copiado al portapapeles</span>
+    </div>
+
+    <!-- MODAL 1: Interactive CANVAS Simulator -->
+    <div id="canvasModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-[1440px] mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-2">
+            <!-- Modal Header -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Workspace Interactivo TI</span>
+                    <h2 class="font-display text-lg sm:text-xl font-bold">Simulador de Business Model Canvas (Osterwalder)</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="loadPresetCanvas()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer">Cargar Caso Telemedicina IA</button>
+                    <button onclick="clearInteractiveCanvas()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-xs font-semibold text-rose-300 border border-slate-700 cursor-pointer">Limpiar Tablero</button>
+                    <button onclick="exportCanvasMarkdown()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer">Exportar Markdown</button>
+                    <button onclick="exportCanvasJSON()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer">Exportar JSON</button>
+                    <button onclick="closeCanvasModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 ml-2 cursor-pointer" aria-label="Cerrar">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Note Toolbar -->
+            <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 flex flex-wrap items-center gap-3">
+                <span class="text-xs font-bold text-slate-600 uppercase">Nueva Nota Adhesiva:</span>
+                <select id="simBlockSelect" class="text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-medium text-slate-700">
+                    <option value="kp">1. Asociaciones Clave (KP)</option>
+                    <option value="ka">2. Actividades Clave (KA)</option>
+                    <option value="kr">3. Recursos Clave (KR)</option>
+                    <option value="vp" selected>4. Propuesta de Valor (VP)</option>
+                    <option value="cr">5. Relación con Clientes (CR)</option>
+                    <option value="ch">6. Canales (CH)</option>
+                    <option value="cs">7. Segmentos de Clientes (CS)</option>
+                    <option value="cst">8. Estructura de Costos (C$)</option>
+                    <option value="rs">9. Fuentes de Ingresos (R$)</option>
+                </select>
+                <input type="text" id="simNoteInput" placeholder="Escribe hipótesis, recurso o métrica..." class="flex-1 min-w-[220px] text-xs sm:text-sm bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addInteractiveNote()">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="selectNoteColor('amber')" id="color-amber" class="w-6 h-6 rounded-full bg-amber-200 border-2 border-slate-900 cursor-pointer" title="Amarillo (Hipótesis)"></button>
+                    <button type="button" onclick="selectNoteColor('emerald')" id="color-emerald" class="w-6 h-6 rounded-full bg-emerald-200 border border-emerald-400 cursor-pointer" title="Verde (Validado)"></button>
+                    <button type="button" onclick="selectNoteColor('sky')" id="color-sky" class="w-6 h-6 rounded-full bg-sky-200 border border-sky-400 cursor-pointer" title="Azul (Tecnología/TI)"></button>
+                    <button type="button" onclick="selectNoteColor('rose')" id="color-rose" class="w-6 h-6 rounded-full bg-rose-200 border border-rose-400 cursor-pointer" title="Rosa (Riesgo/Crítico)"></button>
+                </div>
+                <button onclick="addInteractiveNote()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">+ Añadir Post-it</button>
+            </div>
+
+            <!-- Classic 9-Block Osterwalder Grid -->
+            <div class="p-4 sm:p-6 bg-slate-200/70 overflow-x-auto">
+                <div id="interactiveCanvasGrid" class="min-w-[1024px] grid grid-cols-10 grid-rows-3 gap-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GitHub Pages Deployment Package -->
+    <div id="githubModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto p-4 flex items-center justify-center">
+        <div class="max-w-2xl w-full bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-6 h-6 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+                    <h3 class="font-display font-bold text-lg">Publicar en GitHub Pages</h3>
+                </div>
+                <button onclick="closeGithubModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Esta aplicación está arquitecturada bajo el patrón <strong>Single-File Web Application</strong> (cero dependencias de compilación, rutas mediante <code>URL Hash</code> y assets vectoriales SVG embebidos), por lo que es 100% compatible con <strong>GitHub Pages</strong> de forma nativa.
+                </p>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-sm">
+                    <h4 class="font-bold text-slate-800">Pasos rápidos de despliegue (3 minutos):</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+                        <li>Crea un nuevo repositorio público en GitHub (ej. <code>manual-bpm-canvas</code>).</li>
+                        <li>Sube el archivo <code class="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800">index.html</code> y el archivo <code class="bg-slate-200 px-1.5 py-0.5 rounded text-slate-800">README.md</code> descargados abajo.</li>
+                        <li>Ve a <strong>Settings &rarr; Pages &rarr; Build and deployment</strong>.</li>
+                        <li>En <em>Source</em> selecciona <strong>Deploy from a branch</strong>, elige la rama <code>main</code> y carpeta <code>/ (root)</code>, y guarda.</li>
+                    </ol>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <button onclick="downloadReadmeFile()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Descargar README.md
+                    </button>
+                    <button onclick="downloadCleanHtmlFile()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        Descargar index.html
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Data & Logic -->
+    <script>
+        // ============================================================================
+        // REUSABLE HIGH-PRECISION SVG DIAGRAMS
+        // ============================================================================
+        const SVG_DIAGRAMS = {
+            bpmnOnboarding: `
+            <div class="my-6 bg-slate-900 rounded-xl p-4 sm:p-6 border border-slate-800 shadow-inner overflow-x-auto">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Diagrama BPMN 2.0 — Proceso TO-BE Onboarding Fintech</span>
+                    <span class="text-[11px] text-slate-400">Notación Estándar OMG</span>
+                </div>
+                <svg viewBox="0 0 860 270" class="w-full min-w-[680px] h-auto font-sans">
+                    <!-- Swimlanes -->
+                    <rect x="10" y="10" width="840" height="80" rx="6" fill="#1e293b" stroke="#334155"/>
+                    <text x="26" y="55" fill="#94a3b8" font-size="11" font-weight="bold" transform="rotate(-90 26,55)" text-anchor="middle">CLIENTE</text>
+                    
+                    <rect x="10" y="90" width="840" height="90" rx="6" fill="#0f172a" stroke="#334155"/>
+                    <text x="26" y="135" fill="#818cf8" font-size="11" font-weight="bold" transform="rotate(-90 26,135)" text-anchor="middle">BPMS / API</text>
+
+                    <rect x="10" y="180" width="840" height="80" rx="6" fill="#1e293b" stroke="#334155"/>
+                    <text x="26" y="220" fill="#34d399" font-size="11" font-weight="bold" transform="rotate(-90 26,220)" text-anchor="middle">MOTOR IA/KYC</text>
+
+                    <!-- Start Event -->
+                    <circle cx="75" cy="50" r="14" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+                    <text x="75" y="78" fill="#cbd5e1" font-size="10" text-anchor="middle">Inicio App</text>
+
+                    <!-- Task 1: Captura Biométrica -->
+                    <rect x="120" y="28" width="115" height="44" rx="8" fill="#312e81" stroke="#6366f1" stroke-width="1.5"/>
+                    <text x="177" y="47" fill="#fff" font-size="10.5" font-weight="600" text-anchor="middle">Captura DNI +</text>
+                    <text x="177" y="61" fill="#c7d2fe" font-size="10" text-anchor="middle">Selfie Liveness</text>
+
+                    <!-- Arrow Start -> Task 1 -->
+                    <line x1="89" y1="50" x2="118" y2="50" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                    <!-- Task 2: Orquestación API -->
+                    <rect x="120" y="113" width="115" height="44" rx="8" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
+                    <text x="177" y="132" fill="#fff" font-size="10.5" font-weight="600" text-anchor="middle">Validar Payload</text>
+                    <text x="177" y="146" fill="#a5b4fc" font-size="10" text-anchor="middle">&amp; Token JWT</text>
+
+                    <line x1="177" y1="72" x2="177" y2="111" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+                    <!-- Parallel Gateway + -->
+                    <polygon points="285,115 305,135 285,155 265,135" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="285" y="140" fill="#fbbf24" font-size="16" font-weight="bold" text-anchor="middle">+</text>
+                    <line x1="235" y1="135" x2="263" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+
+                    <!-- Task 3A: OCR + Biometría -->
+                    <rect x="335" y="198" width="120" height="44" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="395" y="217" fill="#fff" font-size="10.5" font-weight="600" text-anchor="middle">OCR &amp; Match Facial</text>
+                    <text x="395" y="231" fill="#6ee7b7" font-size="10" text-anchor="middle">(SLA: 1.8 seg)</text>
+
+                    <!-- Task 3B: Screening AML/PEP -->
+                    <rect x="335" y="113" width="120" height="44" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="395" y="132" fill="#fff" font-size="10.5" font-weight="600" text-anchor="middle">Listas OFAC/PEP</text>
+                    <text x="395" y="146" fill="#6ee7b7" font-size="10" text-anchor="middle">&amp; Buró Crédito</text>
+
+                    <polyline points="285,155 285,220 333,220" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+                    <line x1="305" y1="135" x2="333" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+
+                    <!-- Join Parallel Gateway -->
+                    <polygon points="500,115 520,135 500,155 480,135" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="500" y="140" fill="#fbbf24" font-size="16" font-weight="bold" text-anchor="middle">+</text>
+                    <line x1="455" y1="135" x2="478" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+                    <polyline points="455,220 500,220 500,157" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+
+                    <!-- Exclusive Gateway Score -->
+                    <polygon points="575,115 595,135 575,155 555,135" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+                    <text x="575" y="140" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">X</text>
+                    <line x1="520" y1="135" x2="553" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="575" y="106" fill="#94a3b8" font-size="9.5" text-anchor="middle">¿Score &gt; 85?</text>
+
+                    <!-- Task Approved: Provisionar Cuenta -->
+                    <rect x="640" y="113" width="120" height="44" rx="8" fill="#312e81" stroke="#6366f1" stroke-width="1.5"/>
+                    <text x="700" y="132" fill="#fff" font-size="10.5" font-weight="600" text-anchor="middle">Crear Cuenta Core</text>
+                    <text x="700" y="146" fill="#c7d2fe" font-size="10" text-anchor="middle">&amp; Emitir Tarjeta</text>
+                    <line x1="595" y1="135" x2="638" y2="135" stroke="#34d399" stroke-width="1.5"/>
+                    <text x="616" y="128" fill="#34d399" font-size="9.5" font-weight="bold">Sí</text>
+
+                    <!-- Task Manual Review -->
+                    <rect x="640" y="198" width="120" height="44" rx="8" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5"/>
+                    <text x="700" y="217" fill="#fff" font-size="10.5" font-weight="600" text-anchor="middle">Revisión Oficial</text>
+                    <text x="700" y="231" fill="#fecaca" font-size="10" text-anchor="middle">Cumplimiento (5%)</text>
+                    <polyline points="575,155 575,220 638,220" fill="none" stroke="#f87171" stroke-width="1.5"/>
+                    <text x="595" y="213" fill="#f87171" font-size="9.5" font-weight="bold">No</text>
+
+                    <!-- End Event -->
+                    <circle cx="805" cy="135" r="14" fill="#ef4444" stroke="#fee2e2" stroke-width="3"/>
+                    <line x1="760" y1="135" x2="789" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="805" y="163" fill="#cbd5e1" font-size="10" text-anchor="middle">Cuenta Activa</text>
+                </svg>
+            </div>`,
+
+            bpmLifecycle: `
+            <div class="my-6 bg-slate-900 rounded-xl p-5 sm:p-6 border border-slate-800 shadow-inner">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Ciclo de Vida BPM (Dumas et al. — Bucle Continuo)</span>
+                    <span class="text-[11px] text-slate-400">6 Fases de Gobernanza</span>
+                </div>
+                <svg viewBox="0 0 760 250" class="w-full h-auto font-sans">
+                    <!-- Connecting Loop Line -->
+                    <rect x="65" y="45" width="630" height="150" rx="75" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="6,4"/>
+                    
+                    <!-- Phase 1 -->
+                    <g transform="translate(80, 20)">
+                        <rect width="160" height="52" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+                        <text x="80" y="22" fill="#818cf8" font-size="10" font-weight="bold" text-anchor="middle">FASE 1</text>
+                        <text x="80" y="39" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">1. Identificación</text>
+                    </g>
+
+                    <!-- Phase 2 -->
+                    <g transform="translate(300, 20)">
+                        <rect width="160" height="52" rx="10" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="80" y="22" fill="#60a5fa" font-size="10" font-weight="bold" text-anchor="middle">FASE 2</text>
+                        <text x="80" y="39" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">2. Descubrimiento</text>
+                    </g>
+
+                    <!-- Phase 3 -->
+                    <g transform="translate(520, 20)">
+                        <rect width="160" height="52" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+                        <text x="80" y="22" fill="#22d3ee" font-size="10" font-weight="bold" text-anchor="middle">FASE 3</text>
+                        <text x="80" y="39" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">3. Análisis</text>
+                    </g>
+
+                    <!-- Phase 4 -->
+                    <g transform="translate(520, 170)">
+                        <rect width="160" height="52" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+                        <text x="80" y="22" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">FASE 4</text>
+                        <text x="80" y="39" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">4. Rediseño</text>
+                    </g>
+
+                    <!-- Phase 5 -->
+                    <g transform="translate(300, 170)">
+                        <rect width="160" height="52" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="80" y="22" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">FASE 5</text>
+                        <text x="80" y="39" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">5. Implementación</text>
+                    </g>
+
+                    <!-- Phase 6 -->
+                    <g transform="translate(80, 170)">
+                        <rect width="160" height="52" rx="10" fill="#1e293b" stroke="#ec4899" stroke-width="2"/>
+                        <text x="80" y="22" fill="#f472b6" font-size="10" font-weight="bold" text-anchor="middle">FASE 6</text>
+                        <text x="80" y="39" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">6. Monitoreo y Control</text>
+                    </g>
+
+                    <!-- Center Badge -->
+                    <rect x="295" y="102" width="170" height="38" rx="19" fill="#312e81" stroke="#6366f1"/>
+                    <text x="380" y="125" fill="#e0e7ff" font-size="11" font-weight="bold" text-anchor="middle">MEJORA CONTINUA (PDCA)</text>
+                </svg>
+            </div>`
+        };
+
+        // ============================================================================
+        // COMPLETE 40-PAGE CURRICULUM & CASE STUDIES DATABASE
+        // ============================================================================
+        const PAGES_DATA = [
+            // ================= MÓDULO 1: GESTIÓN DE PROCESOS DE NEGOCIO (BPM) (Págs 1 - 12) =================
+            {
+                id: 1,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Portada Ejecutiva e Introducción a la Arquitectura Empresarial y BPM",
+                summary: "Visión estratégica de la convergencia entre arquitectura empresarial, sistemas TI y gestión por procesos.",
+                html: `
+                    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-10 mb-8 shadow-lg relative overflow-hidden">
+                        <div class="relative z-10">
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider mb-4">Manual de Referencia · Edición 2026</span>
+                            <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+                                Ingeniería de Procesos (BPM), Ciclo de Vida y Estrategia CANVAS en Proyectos TI
+                            </h1>
+                            <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed mb-6">
+                                Guía integral de 40 páginas diseñada para Arquitectos Empresariales, Project Managers, Product Owners y Líderes de Transformación Digital. Domina desde el modelado BPMN 2.0 hasta la validación de modelos de negocio SaaS.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs">
+                                <div class="bg-white/5 p-3 rounded-xl">
+                                    <strong class="text-indigo-300 block text-sm">Módulo I (Págs 1–12)</strong>
+                                    Fundamentos BPM, BPMN 2.0, Minería y Caso Fintech.
+                                </div>
+                                <div class="bg-white/5 p-3 rounded-xl">
+                                    <strong class="text-emerald-300 block text-sm">Módulo II (Págs 13–26)</strong>
+                                    Ciclo de Vida de 6 Fases, Colas, Scrum/DevOps y Caso Logístico.
+                                </div>
+                                <div class="bg-white/5 p-3 rounded-xl">
+                                    <strong class="text-amber-300 block text-sm">Módulo III (Págs 27–40)</strong>
+                                    Business Model &amp; Project Canvas, Simulador y Caso Salud IA.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="font-display text-xl font-bold text-slate-900 mb-3">1. ¿Por qué fracasan los proyectos TI sin Arquitectura de Procesos?</h2>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        En la consultoría de tecnología de alta complejidad, uno de los antipatrones más costosos es la <strong>"automatización del caos"</strong>: implementar plataformas ERP, CRM o microservicios cloud sobre flujos operativos fragmentados, redundantes y carentes de gobierno. La Gestión de Procesos de Negocio (<em>Business Process Management - BPM</em>) actúa como el puente estructural entre la estrategia corporativa (el <em>qué</em> y el <em>por qué</em>) y la ingeniería de software (el <em>cómo</em>).
+                    </p>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        Dentro de marcos de Arquitectura Empresarial como <strong>TOGAF (ADM)</strong>, la Arquitectura de Negocio precede y condiciona a las arquitecturas de Datos, Aplicaciones y Tecnología. Sin procesos claramente delimitados con entradas, salidas, reglas de negocio y dueños (<em>Process Owners</em>), cualquier iniciativa de software sufre desviaciones de alcance (<em>scope creep</em>) y baja adopción operativa.
+                    </p>
+
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-indigo-950 text-sm mb-1">Consejo del Arquitecto Senior TI</h3>
+                        <p class="text-indigo-900/80 text-sm">
+                            Antes de escribir una sola línea de código o redactar Historias de Usuario en Jira, modela el flujo de valor extremo a extremo (<em>End-to-End</em>). El software es un habilitador; el proceso es el activo operativo que genera ventaja competitiva.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Fundamentos de BPM: Definición, Principios y Silos vs. Procesos",
+                summary: "Diferencia estructural entre la visión vertical por departamentos y la visión horizontal centrada en el cliente.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fundamentos de BPM: Función Vertical vs. Proceso Horizontal</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        De acuerdo con la <strong>ABPMP (Association of Business Process Management Professionals)</strong>, BPM es una disciplina gerencial que integra estrategias y objetivos de una organización con las expectativas y necesidades de los clientes, enfocándose en los procesos de extremo a extremo.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        Históricamente, las empresas se organizaron bajo el paradigma taylorista de <strong>silos funcionales</strong> (Ventas, Finanzas, Operaciones, TI). En ese modelo, cada departamento optimiza sus propios indicadores locales, pero nadie es responsable del tiempo total que espera el cliente cuando una solicitud cruza de un área a otra (los llamados <em>espacios en blanco</em> del organigrama).
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-900 text-white">
+                                <tr>
+                                    <th class="p-3.5">Dimensión</th>
+                                    <th class="p-3.5">Enfoque Funcional (Silos)</th>
+                                    <th class="p-3.5">Enfoque Orientado a Procesos (BPM)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-slate-800">Unidad de Gestión</td>
+                                    <td class="p-3.5 text-slate-600">El departamento o gerencia aislada.</td>
+                                    <td class="p-3.5 text-slate-700 font-medium">El flujo transversal de valor (End-to-End).</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3.5 font-semibold text-slate-800">Objetivo Principal</td>
+                                    <td class="p-3.5 text-slate-600">Cumplir el presupuesto y KPI del jefe de área.</td>
+                                    <td class="p-3.5 text-slate-700 font-medium">Satisfacer al cliente final con mínimo tiempo de ciclo.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-slate-800">Rol de TI</td>
+                                    <td class="p-3.5 text-slate-600">Sistemas departamentales desconectados (islas de datos).</td>
+                                    <td class="p-3.5 text-slate-700 font-medium">Orquestación vía APIs, BPMS y eventos integrados.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3.5 font-semibold text-slate-800">Resolución de Errores</td>
+                                    <td class="p-3.5 text-slate-600">Búsqueda de culpables entre departamentos.</td>
+                                    <td class="p-3.5 text-slate-700 font-medium">Análisis de causa-raíz sobre reglas y handoffs.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-emerald-950 text-sm mb-1">Principio de Oro de los Handoffs (Traspasos)</h3>
+                        <p class="text-emerald-900/80 text-sm">
+                            El 80% de los retrasos y errores en proyectos de TI ocurren en los <strong>handoffs</strong> (puntos de transferencia de información entre dos áreas o sistemas). Reducir traspasos manuales es la palanca número uno de eficiencia BPM.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Taxonomía de Procesos: Estratégicos, Clave/Misionales y de Soporte",
+                summary: "Clasificación jerárquica en la Cadena de Valor de Porter y mapas de nivel 0 a nivel 4.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Taxonomía y Arquitectura Jerárquica de Procesos</h1>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        Para construir una arquitectura de procesos escalable, toda organización debe clasificar su inventario operativo en tres grandes macro-categorías inspiradas en la Cadena de Valor de Michael Porter, desglosándolas posteriormente desde Nivel 0 (Macroprocesos) hasta Nivel 4 (Procedimientos/Tareas ejecutables).
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="p-5 rounded-xl border border-indigo-200 bg-indigo-50/50">
+                            <span class="text-xs font-bold uppercase text-indigo-600 tracking-wider">Nivel Superior</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">1. Procesos Estratégicos</h3>
+                            <p class="text-sm text-slate-600 mb-3">Definen el rumbo, políticas, gobierno y asignación de capital de la empresa.</p>
+                            <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                                <li>Planificación Estratégica y OKRs</li>
+                                <li>Gestión de Riesgos y Compliance</li>
+                                <li>Arquitectura Empresarial y Portafolio TI</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-xl border border-emerald-200 bg-emerald-50/50">
+                            <span class="text-xs font-bold uppercase text-emerald-600 tracking-wider">Core Business</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">2. Procesos Misionales (Clave)</h3>
+                            <p class="text-sm text-slate-600 mb-3">Impactan directamente al cliente externo y generan los ingresos del negocio.</p>
+                            <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                                <li>Order-to-Cash (Pedido a Cobro)</li>
+                                <li>Onboarding y Originación Digital</li>
+                                <li>Fulfillment Logístico y Postventa</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-xl border border-slate-200 bg-slate-100/70">
+                            <span class="text-xs font-bold uppercase text-slate-600 tracking-wider">Habilitadores</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">3. Procesos de Soporte</h3>
+                            <p class="text-sm text-slate-600 mb-3">Proveen recursos, infraestructura y estabilidad a los procesos misionales.</p>
+                            <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                                <li>Gestión de Talento (Hire-to-Retire)</li>
+                                <li>Soporte TI / Mesa de Ayuda (ITIL)</li>
+                                <li>Contabilidad, Nómina y Compras (P2P)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Niveles de Descomposición (APQC Process Classification Framework)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        <strong>Nivel 0:</strong> Mapa de Procesos Corporativo (Vista ejecutiva de una página). &rarr; <strong>Nivel 1:</strong> Macroproceso (ej. Gestión Comercial). &rarr; <strong>Nivel 2:</strong> Proceso End-to-End (ej. Cotización y Cierre B2B). &rarr; <strong>Nivel 3:</strong> Subproceso y Flujo BPMN 2.0 (compuertas, roles y excepciones). &rarr; <strong>Nivel 4:</strong> Reglas de negocio DMN, pantallas UI e integraciones REST/GraphQL.
+                    </p>
+                `
+            },
+            {
+                id: 4,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "El Rol del Arquitecto de Procesos y Gobernanza BPM en TI",
+                summary: "Estructura del Centro de Excelencia (CoE), matriz RACI y liderazgo del Process Owner.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Gobernanza BPM y Centro de Excelencia (CoE) en TI</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Un modelo BPMN abandonado en una carpeta compartida pierde vigencia en menos de 90 días. Para evitar el deterioro documental, las organizaciones maduras establecen un <strong>Centro de Excelencia BPM (CoE)</strong> bajo un modelo de gobernanza federada: el CoE define estándares, herramientas y convenciones de modelado, mientras que las unidades de negocio ejecutan y mantienen sus propios flujos.
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-800 text-white">
+                                <tr>
+                                    <th class="p-3">Rol Clave</th>
+                                    <th class="p-3">Responsabilidad Principal</th>
+                                    <th class="p-3">Entregable / KPI</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold text-indigo-700">Process Owner (Dueño)</td>
+                                    <td class="p-3 text-slate-600">Gerente con autoridad presupuestaria responsable del rendimiento End-to-End del proceso.</td>
+                                    <td class="p-3 text-slate-700">Cumplimiento de SLAs, NPS y costo unitario.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold text-indigo-700">Arquitecto de Procesos</td>
+                                    <td class="p-3 text-slate-600">Mantiene el repositorio central, evita duplicidades entre áreas y alinea con Arquitectura TI.</td>
+                                    <td class="p-3 text-slate-700">Mapa de arquitectura y estándares BPMN 2.0.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-indigo-700">Analista BPM / Product Owner</td>
+                                    <td class="p-3 text-slate-600">Levanta flujos AS-IS, diseña mejoras TO-BE y traduce reglas de negocio a Backlog técnico.</td>
+                                    <td class="p-3 text-slate-700">Diagramas ejecutables, tablas DMN e Historias.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold text-indigo-700">Ingeniero de Automatización</td>
+                                    <td class="p-3 text-slate-600">Implementa flujos en motores BPMS (Camunda, Flowable), bots RPA e integraciones API.</td>
+                                    <td class="p-3 text-slate-700">Microservicios desplegados y telemetría BAM.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-amber-950 text-sm mb-1">Alerta de Gobernanza</h3>
+                        <p class="text-amber-900/80 text-sm">
+                            Nunca designes a un Líder Técnico de TI como <em>Process Owner</em> de un proceso comercial o financiero. El dueño debe pertenecer al negocio; TI actúa como custodio tecnológico y habilitador de automatización.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Notación BPMN 2.0: Elementos Core y Semántica Estándar",
+                summary: "Dominio de los cuatro grupos visuales de OMG BPMN 2.0: Objetos de Flujo, Datos, Conexión y Swimlanes.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Notación BPMN 2.0: Gramática Visual Universal</h1>
+                    <p class="text-slate-600 leading-relaxed mb-5">
+                        <strong>BPMN 2.0 (Business Process Model and Notation)</strong>, mantenido por el Object Management Group (OMG), es el estándar ISO/IEC 19510. Su gran fortaleza radica en que posee una semántica XML subyacente que permite que el mismo diagrama diseñado por un analista sea ejecutado directamente por un motor de procesos (<em>Workflow Engine</em>).
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                            <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span> 1. Eventos (Círculos)
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Representan algo que <em>sucede</em> durante el proceso (no es trabajo ejecutado).<br>
+                                • <strong>Inicio (Borde fino verde):</strong> Dispara la instancia (ej. Mensaje recibido, Temporizador).<br>
+                                • <strong>Intermedio (Doble borde):</strong> Ocurre durante el flujo (ej. Espera de 24h, Error capturado).<br>
+                                • <strong>Fin (Borde grueso):</strong> Concluye la ruta e indica el estado resultante.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                            <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-sm bg-indigo-600"></span> 2. Actividades (Rectángulos Redondeados)
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Representan el <em>trabajo</em> que consume tiempo y recursos.<br>
+                                • <strong>User Task:</strong> Ejecutada por un humano mediante formulario UI.<br>
+                                • <strong>Service Task:</strong> Ejecutada automáticamente vía API REST, gRPC o script.<br>
+                                • <strong>Business Rule Task:</strong> Evalúa tablas de decisión DMN.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                            <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                <span class="w-3 h-3 rotate-45 bg-amber-500"></span> 3. Compuertas / Gateways (Rombos)
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Controlan la divergencia y convergencia de secuencia.<br>
+                                • <strong>Exclusiva (XOR - X):</strong> Solo toma 1 camino según condición.<br>
+                                • <strong>Paralela (AND - +):</strong> Ejecuta todas las ramas simultáneamente.<br>
+                                • <strong>Inclusiva (OR - O):</strong> Toma 1 o más ramas según reglas evaluadas.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                            <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                <span class="w-3 h-3 bg-slate-700"></span> 4. Swimlanes (Pools y Lanes)
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Delimitan responsabilidades organizacionales y fronteras de sistema.<br>
+                                • <strong>Pool:</strong> Representa una entidad independiente o sistema (ej. Cliente vs. Banco).<br>
+                                • <strong>Lane:</strong> Subdivisión interna dentro de un Pool (ej. Analista Riesgo, Tesorería).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono">
+                        Regla de Oro BPMN 2.0: Dentro de un mismo Pool se usa <strong>Flujo de Secuencia (línea continua)</strong>. Entre dos Pools distintos NUNCA se cruza un flujo de secuencia; se utiliza <strong>Flujo de Mensaje (línea punteada)</strong>.
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "BPMN 2.0 Avanzado: Eventos de Borde, Subprocesos y Compensación",
+                summary: "Patrones resilientes para manejo de excepciones, timeouts SLA y transacciones distribuidas.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">BPMN 2.0 Avanzado: Manejo de Excepciones y Resiliencia TI</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Los diagramas básicos muestran el "camino feliz" (<em>Happy Path</em>), pero en producción el 30% del esfuerzo de ingeniería reside en gestionar fallos de APIs, vencimientos de SLA y cancelaciones de clientes. BPMN 2.0 provee constructos avanzados para modelar resiliencia nativa:
+                    </p>
+
+                    <ul class="space-y-4 mb-6">
+                        <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">1. Eventos de Borde (Boundary Events) — Interruptivos vs. No Interruptivos</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Se adhieren al perímetro de una actividad. Un <strong>Boundary Timer Event de borde discontinuo</strong> (no interruptivo) permite enviar una alerta de escalamiento al supervisor tras 4 horas sin cancelar la tarea del analista. En cambio, un <strong>Boundary Error Event de borde continuo</strong> (interruptivo) aborta una llamada a un microservicio caído y redirige a una cola de reintentos.
+                            </p>
+                        </li>
+                        <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">2. Subprocesos Embebidos, Reutilizables (Call Activity) y Multi-Instancia</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Una <strong>Call Activity</strong> invoca un proceso global estandarizado (por ejemplo, "Validar Identidad KYC"), evitando duplicar lógica en 15 flujos distintos. Los <strong>Subprocesos Multi-Instancia</strong> permiten iterar en paralelo sobre una colección (ej. aprobar 5 ítems de una orden de compra simultáneamente).
+                            </p>
+                        </li>
+                        <li class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">3. Patrón Saga y Eventos de Compensación</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                En arquitecturas de microservicios donde no existe <em>Two-Phase Commit</em>, BPMN utiliza <strong>Eventos de Compensación (ícono de rebobinado)</strong> para deshacer transacciones previas exitosas (ej. liberar inventario reservado y reembolsar pago si falla la emisión de guía logística).
+                            </p>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: 7,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "KPIs de Procesos, SLAs y Minería de Procesos (Process Mining)",
+                summary: "Medición empírica mediante Cycle Time, Throughput, First Pass Yield y extracción de Event Logs.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Métricas de Procesos (KPIs) y Process Mining</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Lo que no se mide no se gobierna. En BPM, evaluamos el desempeño mediante cuatro dimensiones fundamentales: <strong>Tiempo, Costo, Calidad y Flexibilidad</strong>. Además, la tecnología de <strong>Process Mining</strong> (Celonis, UiPath Process Mining, IBM Process Mining) reconstruye automáticamente el proceso real extrayendo huellas digitales (<em>Event Logs</em>) de sistemas ERP/CRM.
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-indigo-950 text-white">
+                                <tr>
+                                    <th class="p-3">Indicador (KPI)</th>
+                                    <th class="p-3">Fórmula / Definición</th>
+                                    <th class="p-3">Impacto en Negocio</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold">Cycle Time (Tiempo de Ciclo)</td>
+                                    <td class="p-3 font-mono text-xs">Timestamp Fin &minus; Timestamp Inicio</td>
+                                    <td class="p-3 text-slate-600">Velocidad total percibida por el cliente (SLA).</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold">Process Cycle Efficiency (PCE)</td>
+                                    <td class="p-3 font-mono text-xs">(Tiempo Valor Añadido / Cycle Time) &times; 100</td>
+                                    <td class="p-3 text-slate-600">Mide el porcentaje de tiempo real vs. esperas en cola.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">First Pass Yield (FPY)</td>
+                                    <td class="p-3 font-mono text-xs">Instancias sin retrabajo / Total Instancias</td>
+                                    <td class="p-3 text-slate-600">Calidad a la primera (<em>Straight-Through Processing</em>).</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold">Conformance Rate</td>
+                                    <td class="p-3 font-mono text-xs">Casos adherentes al modelo BPMN / Total</td>
+                                    <td class="p-3 text-slate-600">Detecta desviaciones, fraude o <em>Shadow IT</em>.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-indigo-950 text-sm mb-1">Anatomía mínima de un Event Log para Process Mining</h3>
+                        <p class="text-indigo-900/80 text-xs sm:text-sm">
+                            Para aplicar Minería de Procesos sobre cualquier base de datos SQL o Kafka, solo necesitas tres columnas obligatorias: <code>Case_ID</code> (identificador único del trámite), <code>Activity_Name</code> (nombre del paso) y <code>Timestamp</code> (marca temporal exacta).
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 8,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Automatización de Procesos: BPMS, RPA, iPaaS e IA Generativa",
+                summary: "Arquitectura de Hiperautomatización: cuándo usar orquestación basada en APIs frente a robots de interfaz.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Hiperautomatización: BPMS vs. RPA vs. Microservicios</h1>
+                    <p class="text-slate-600 leading-relaxed mb-5">
+                        Uno de los errores más frecuentes en departamentos de TI es confundir <strong>BPM</strong> con <strong>RPA (Robotic Process Automation)</strong>. Mientras BPM es la disciplina y el cerebro orquestador de extremo a extremo, RPA es únicamente un brazo ejecutor táctico que simula clics humanos sobre interfaces heredadas (<em>Legacy/Mainframe</em>) sin APIs.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="p-5 rounded-xl border border-indigo-200 bg-white">
+                            <span class="px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-xs font-bold">Orquestación Core</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-2 mb-2">Motores BPMS Modernos</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">Ejemplos: <em>Camunda 8 (Zeebe), Temporal.io, Flowable, Appian</em>.</p>
+                            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li>Gestionan estado persistente de larga duración (días o meses).</li>
+                                <li>Coordinan humanos (Tasklists) + Microservicios + Bots RPA.</li>
+                                <li>Escalan horizontalmente mediante motores basados en eventos.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-xl border border-emerald-200 bg-white">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">Automatización de Tareas</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-2 mb-2">Bots RPA e IDP (OCR con IA)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">Ejemplos: <em>UiPath, Automation Anywhere, Microsoft Power Automate</em>.</p>
+                            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li>Ideales para tareas repetitivas de pantalla (<em>Screen Scraping</em>).</li>
+                                <li>Riesgo: Son frágiles si cambia la interfaz gráfica del sistema destino.</li>
+                                <li>Deben invocarse como una <em>Service Task</em> dentro del flujo BPMS.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        <strong>Tendencia 2026 — Agentic BPM:</strong> Los motores BPMS actuales incorporan agentes LLM con salida estructurada (JSON Schema) dentro de compuertas cognitivas para clasificar reclamos no estructurados, extraer cláusulas de contratos PDF y sugerir decisiones al analista humano con trazabilidad auditable.
+                    </p>
+                `
+            },
+            {
+                id: 9,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Gestión del Cambio Organizacional (OCM) en Proyectos BPM",
+                summary: "Aplicación del modelo ADKAR de Prosci para superar la resistencia cultural al rediseño operativo.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Gestión del Cambio Organizacional (OCM) en BPM</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Rediseñar procesos altera cuotas de poder, elimina tareas manuales con las que los empleados se sentían indispensables y exige transparencia total en métricas individuales. Estadísticamente, el <strong>65% de los proyectos BPM que fracasan</strong> lo hacen por resistencia cultural no gestionada, no por fallos técnicos del software.
+                    </p>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-6">
+                        <h3 class="font-display font-bold text-slate-900 mb-3">Aplicación del Marco Prosci ADKAR a Transformaciones BPM</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">A</span>
+                                <div><strong class="text-slate-900">Awareness (Conciencia):</strong> Comunicar con datos duros por qué el proceso AS-IS es insostenible (ej. pérdida de clientes por demoras de 5 días).</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">D</span>
+                                <div><strong class="text-slate-900">Desire (Deseo):</strong> Demostrar el beneficio directo al equipo operativo (eliminación de digitación repetitiva y horas extra).</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">K</span>
+                                <div><strong class="text-slate-900">Knowledge (Conocimiento):</strong> Capacitación práctica en entornos Sandbox antes del Go-Live con guías embebidas.</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">A</span>
+                                <div><strong class="text-slate-900">Ability (Habilidad):</strong> Acompañamiento <em>Hypercare</em> durante las primeras 4 semanas con <em>Change Champions</em> internos.</div>
+                            </div>
+                            <div class="flex gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0">R</span>
+                                <div><strong class="text-slate-900">Reinforcement (Reforzamiento):</strong> Alinear bonos e incentivos de desempeño con los nuevos KPIs del proceso TO-BE.</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 10,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Caso Práctico BPM (Parte 1): Diagnóstico AS-IS en Fintech Digital",
+                summary: "Análisis detallado de un proceso real de Onboarding de Clientes PyME con 72% de abandono.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 1 · Parte 1 de 3</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Diagnóstico AS-IS: Onboarding Digital en Neobank "AndesPay"</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        <strong>Contexto de Negocio:</strong> AndesPay es una Fintech regional que ofrece cuentas corrientes y líneas de crédito rotativas a comercios PyME. A pesar de invertir fuertemente en marketing digital, su tasa de abandono (<em>Drop-off Rate</em>) durante el alta de clientes alcanzaba el <strong>72%</strong>, y el tiempo promedio de apertura era de <strong>5.2 días hábiles</strong>.
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Hallazgos del Levantamiento AS-IS</h3>
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-800 text-white">
+                                <tr>
+                                    <th class="p-3">Paso AS-IS</th>
+                                    <th class="p-3">Área / Sistema</th>
+                                    <th class="p-3">Tiempo Espera</th>
+                                    <th class="p-3">Patología Detectada</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-medium">1. Formulario Web + PDF por Email</td>
+                                    <td class="p-3">Web / Correo</td>
+                                    <td class="p-3">15 min</td>
+                                    <td class="p-3 text-rose-700">El cliente debe imprimir, firmar y escanear documentos.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-medium">2. Digitado manual en Core Bancario</td>
+                                    <td class="p-3">Backoffice Ops</td>
+                                    <td class="p-3">28 horas</td>
+                                    <td class="p-3 text-rose-700">Cola de correos sin prioridad; 18% de errores de tipeo.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-medium">3. Consulta secuencial Buró y Listas</td>
+                                    <td class="p-3">Riesgo / Oficial</td>
+                                    <td class="p-3">46 horas</td>
+                                    <td class="p-3 text-rose-700">Consultas manuales una por una en portales externos.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-medium">4. Aprobación Gerencial y Alta</td>
+                                    <td class="p-3">Comité Crédito</td>
+                                    <td class="p-3">48 horas</td>
+                                    <td class="p-3 text-rose-700">Reuniones diarias fijas incluso para montos bajos.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-slate-900 text-white p-4 rounded-xl text-sm">
+                        <strong>Diagnóstico Cuantitativo:</strong> De las <strong>122 horas totales</strong> del ciclo AS-IS, solo <strong>38 minutos</strong> agregaban valor real al cliente. La Eficiencia de Ciclo del Proceso (PCE) era de apenas un crítico <strong>0.51%</strong>.
+                    </div>
+                `
+            },
+            {
+                id: 11,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Caso Práctico BPM (Parte 2): Diseño TO-BE con Diagrama BPMN 2.0",
+                summary: "Arquitectura del flujo rediseñado con paralelismo, biometría instantánea y motor de reglas DMN.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 1 · Parte 2 de 3</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Diseño TO-BE: Orquestación Automatizada BPMN 2.0</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El equipo de Arquitectura BPM rediseñó el proceso aplicando cuatro principios clave: <strong>Captura única en origen</strong>, <strong>Ejecución paralela mediante compuertas AND (+)</strong>, <strong>Reglas de decisión automatizadas (DMN)</strong> y <strong>Gestión por excepción</strong>.
+                    </p>
+
+                    ${SVG_DIAGRAMS.bpmnOnboarding}
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Reglas de Negocio Embebidas (Tabla de Decisión DMN)</h3>
+                    <ul class="space-y-2 text-sm text-slate-600 list-disc list-inside mb-4">
+                        <li><strong>Regla 1 (Biometría):</strong> Si la prueba de vida (<em>Liveness</em>) y similitud facial con documento oficial superan el <strong>96%</strong>, avanza automáticamente sin intervención humana.</li>
+                        <li><strong>Regla 2 (Paralelismo KYC/AML):</strong> La compuerta paralela dispara simultáneamente consultas REST a listas OFAC/PEP, Registro Tributario y Buró Crediticio en menos de 2.5 segundos.</li>
+                        <li><strong>Regla 3 (Enrutamiento por Riesgo):</strong> El 95% de solicitudes con <code>Score &gt; 85</code> reciben apertura instantánea. Solo el 5% con alertas grises se enruta a la bandeja de Compliance con un SLA máximo de 2 horas.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 12,
+                module: "Módulo 1 · Gestión de Procesos de Negocio (BPM)",
+                title: "Caso Práctico BPM (Parte 3): Implementación TI e Impacto de Negocio",
+                summary: "Resultados post-despliegue: reducción de tiempo de ciclo de 5.2 días a 12 minutos.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 1 · Parte 3 de 3</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Implementación Técnica y Resultados Medidos</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-5">
+                        El flujo BPMN 2.0 fue desplegado sobre un motor <strong>Camunda 8</strong> desplegado en Kubernetes (AWS EKS), integrándose mediante eventos Apache Kafka con el Core Bancario y proveedores de identidad biométrica.
+                    </p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                        <div class="p-4 rounded-xl bg-slate-900 text-white text-center">
+                            <span class="text-xs text-slate-400 block">Tiempo de Ciclo</span>
+                            <strong class="text-xl sm:text-2xl font-display text-emerald-400">12 min</strong>
+                            <span class="text-[11px] text-slate-400 block">Antes: 5.2 días (-99.8%)</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-900 text-white text-center">
+                            <span class="text-xs text-slate-400 block">Tasa Conversión</span>
+                            <strong class="text-xl sm:text-2xl font-display text-indigo-400">68%</strong>
+                            <span class="text-[11px] text-slate-400 block">Antes: 28% (+40 pts)</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-900 text-white text-center">
+                            <span class="text-xs text-slate-400 block">Automatización STP</span>
+                            <strong class="text-xl sm:text-2xl font-display text-sky-400">94.5%</strong>
+                            <span class="text-[11px] text-slate-400 block">Sin toque humano</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-900 text-white text-center">
+                            <span class="text-xs text-slate-400 block">ROI del Proyecto</span>
+                            <strong class="text-xl sm:text-2xl font-display text-amber-400">4.5 meses</strong>
+                            <span class="text-[11px] text-slate-400 block">Payback verificado</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-emerald-950 text-sm mb-1">Lección Clave de Implementación</h3>
+                        <p class="text-emerald-900/80 text-sm">
+                            El éxito no provino de comprar un motor BPMS costoso, sino de eliminar los formularios PDF por correo y ejecutar en paralelo las validaciones regulatorias que antes eran secuenciales.
+                        </p>
+                    </div>
+                `
+            },
+
+            // ================= MÓDULO 2: CICLO DE VIDA DE LA GESTIÓN DE PROCESOS (Págs 13 - 26) =================
+            {
+                id: 13,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Visión General del Ciclo de Vida BPM: El Bucle Continuo de Mejora",
+                summary: "Estructura metodológica de las 6 fases del Ciclo de Vida BPM según Marlon Dumas y la ABPMP.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">El Ciclo de Vida de la Gestión de Procesos (BPM Lifecycle)</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Un proceso de negocio es un organismo vivo sujeto a cambios regulatorios, evoluciones tecnológicas y nuevas demandas del mercado. Por ello, BPM no se gestiona como un proyecto aislado con principio y fin, sino como un <strong>ciclo cerrado de mejora continua</strong> compuesto por seis fases interdependientes.
+                    </p>
+
+                    ${SVG_DIAGRAMS.bpmLifecycle}
+
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        Cada iteración del ciclo parte de la estrategia corporativa (Identificación), captura la realidad operativa (Descubrimiento), diagnostica ineficiencias con rigor matemático (Análisis), formula una arquitectura superior (Rediseño), la materializa en sistemas TI y personas (Implementación) y audita su rendimiento en tiempo real (Monitoreo y Control) para alimentar la siguiente ola de optimización.
+                    </p>
+                `
+            },
+            {
+                id: 14,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 1: Identificación y Alineación Estratégica",
+                summary: "Delimitación del alcance, Arquitectura de Procesos y Matriz de Priorización por Impacto y Viabilidad.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 1: Identificación y Selección Estratégica</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        En esta fase inicial respondemos dos preguntas ejecutivas: <em>¿Qué procesos existen en nuestra organización?</em> y <em>¿Cuáles debemos intervenir primero para maximizar el retorno estratégico?</em> Intentar rediseñar todos los procesos simultáneamente paraliza la operación.
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Criterios de Priorización de Portafolio (Matriz I-D-V)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-indigo-700 block mb-1">1. Importancia Estratégica</strong>
+                            <p class="text-xs text-slate-600">¿Cuánto impacta este proceso en los OKRs del año, ingresos o ventaja competitiva?</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-rose-700 block mb-1">2. Disfuncionalidad (Salud)</strong>
+                            <p class="text-xs text-slate-600">¿Qué tan roto está hoy? (Quejas de clientes, multas regulatorias, altos costos).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-emerald-700 block mb-1">3. Viabilidad (Factibilidad)</strong>
+                            <p class="text-xs text-slate-600">¿Contamos con patrocinio ejecutivo, presupuesto TI y madurez cultural para ejecutarlo?</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs sm:text-sm">
+                        <strong>Entregable Clave de Fase 1:</strong> La <em>Ficha de Alcance del Proceso (Process Charter)</em>, que fija el evento disparador (Trigger), el resultado final (Outcome), el cliente del proceso y el Process Owner designado.
+                    </div>
+                `
+            },
+            {
+                id: 15,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 2: Descubrimiento de Procesos (Process Discovery)",
+                summary: "Técnicas de levantamiento AS-IS: entrevistas estructuradas, workshops colaborativos y descubrimiento automatizado.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 2: Descubrimiento de Procesos (Modelado AS-IS)</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El objetivo del Descubrimiento es construir un modelo fiel del proceso tal como se ejecuta actualmente (<strong>AS-IS</strong>). En la práctica, existen tres versiones de todo proceso: lo que el manual dice que ocurre, lo que el gerente cree que ocurre y lo que realmente hacen los operadores día a día.
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-800 text-white">
+                                <tr>
+                                    <th class="p-3">Método de Descubrimiento</th>
+                                    <th class="p-3">Ventajas</th>
+                                    <th class="p-3">Riesgos / Sesgos</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold">Entrevistas Estructuradas</td>
+                                    <td class="p-3 text-slate-600">Profundidad en excepciones y reglas ocultas.</td>
+                                    <td class="p-3 text-slate-600">Visión fragmentada; requiere consolidación.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold">Workshops de Modelado</td>
+                                    <td class="p-3 text-slate-600">Resuelve conflictos entre áreas en tiempo real.</td>
+                                    <td class="p-3 text-slate-600">Los jefes pueden intimidar a los operadores.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">Automated Process Discovery</td>
+                                    <td class="p-3 text-slate-600">100% objetivo basado en logs reales de sistemas.</td>
+                                    <td class="p-3 text-slate-600">No captura llamadas telefónicas o tareas offline.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-sm text-slate-600">
+                        <strong>Regla de Validación:</strong> Un diagrama AS-IS nunca se da por cerrado hasta realizar un <em>Walkthrough</em> (recorrido paso a paso) con los ejecutores reales y obtener la firma de conformidad del Process Owner.
+                    </p>
+                `
+            },
+            {
+                id: 16,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 3: Análisis Cualitativo de Procesos (Valor Añadido e Ishikawa)",
+                summary: "Clasificación Lean (VA, BVA, NVA) y diagnóstico estructurado de causas raíz.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 3A: Análisis Cualitativo y Eliminación de Desperdicios</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Una vez documentado el flujo AS-IS, cada actividad debe someterse al bisturí del <strong>Análisis de Valor Añadido (Value-Added Analysis)</strong>, heredado de Lean Six Sigma:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60">
+                            <h3 class="font-bold text-emerald-900 text-sm mb-1">1. Valor Añadido (VA)</h3>
+                            <p class="text-xs text-emerald-800">Transforma el producto/servicio y el cliente está dispuesto a pagar por ello (ej. aprobar préstamo, despachar paquete).</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/60">
+                            <h3 class="font-bold text-amber-900 text-sm mb-1">2. Valor Añadido al Negocio (BVA)</h3>
+                            <p class="text-xs text-amber-800">No aporta valor directo al cliente, pero es obligatorio por ley, auditoría o control de riesgo (ej. verificación KYC/AML).</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/60">
+                            <h3 class="font-bold text-rose-900 text-sm mb-1">3. Sin Valor Añadido (NVA / Muda)</h3>
+                            <p class="text-xs text-rose-800">Puro desperdicio: esperas en cola, re-digitación entre sistemas, aprobaciones redundantes. <strong>Objetivo: Eliminar o automatizar.</strong></p>
+                        </div>
+                    </div>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Análisis de Causa-Raíz: Diagrama de Ishikawa (6M) y 5 Porqués</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Para evitar tratar síntomas superficiales, los problemas críticos se descomponen en las 6 categorías de Ishikawa aplicadas a TI: <strong>Métodos</strong> (reglas ambiguas), <strong>Máquinas/Sistemas</strong> (latencia, caída de APIs), <strong>Mano de Obra</strong> (falta de capacitación), <strong>Materiales/Datos</strong> (datos maestros corruptos), <strong>Medición</strong> (KPIs mal alineados) y <strong>Medio Ambiente</strong> (picos estacionales).
+                    </p>
+                `
+            },
+            {
+                id: 17,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 3 (Cont.): Análisis Cuantitativo, Teoría de Colas y Simulación",
+                summary: "Cálculo de tiempos de ciclo, tasas de llegada (Lambda), capacidad (Mu) y simulación Monte Carlo.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 3B: Análisis Cuantitativo y Teoría de Colas</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El análisis cualitativo identifica <em>qué</em> falla; el análisis cuantitativo demuestra <em>cuánto cuesta</em> y <em>dónde se satura el sistema</em> bajo carga real. En proyectos TI de alto volumen transaccional, aplicamos la <strong>Ley de Little</strong> y modelos de colas <strong>M/M/c</strong>:
+                    </p>
+
+                    <div class="bg-slate-900 text-white p-5 rounded-xl mb-6 font-mono text-xs sm:text-sm space-y-2">
+                        <div class="text-emerald-400 font-bold">// Ley de Little (Fundamento de Flujo y Capacidad)</div>
+                        <div>WIP = &lambda; &times; CT</div>
+                        <div class="text-slate-400 text-xs">Donde: WIP = Trabajo en Proceso (solicitudes en cola) | &lambda; = Tasa de llegada por hora | CT = Tiempo de Ciclo promedio.</div>
+                    </div>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">La Trampa de la Utilización al 100%</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                        La Teoría de Colas demuestra matemáticamente que cuando la utilización de un recurso humano o servidor (&rho; = &lambda; / c&mu;) supera el <strong>80% - 85%</strong>, el tiempo de espera en cola crece de forma <strong>exponencial</strong> ante cualquier mínima variabilidad en las llegadas. Por ello, dimensionar capacidad TI o equipos operativos al 98% garantiza el colapso de los SLAs.
+                    </p>
+
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        <strong>Simulación de Procesos (BIMP / Camunda Optimize):</strong> Antes de invertir en desarrollo, ejecutamos simulaciones de eventos discretos inyectando 10,000 instancias sintéticas con distribuciones probabilísticas para detectar cuellos de botella ocultos y validar el ahorro proyectado del escenario TO-BE.
+                    </p>
+                `
+            },
+            {
+                id: 18,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 4: Rediseño de Procesos y el Cuadrilátero del Diablo",
+                summary: "Heurísticas de Reingeniería (Reijers & Mansar) y balanceo entre Tiempo, Costo, Calidad y Flexibilidad.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 4: Rediseño de Procesos y Heurísticas de Reingeniería</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El rediseño transforma los hallazgos del análisis en una arquitectura <strong>TO-BE</strong> optimizada. Sin embargo, toda decisión de rediseño está gobernada por el <strong>Cuadrilátero del Diablo (Devil's Quadrangle)</strong>: mejorar una dimensión suele tensionar otra (ej. añadir controles de calidad exhaustivos incrementa el tiempo de ciclo y el costo operativo).
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-3">Top 6 Heurísticas Probadas de Rediseño en Proyectos TI</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm">
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <strong class="text-indigo-700">1. Paralelismo:</strong> Ejecutar tareas independientes de forma concurrente en lugar de secuencial.
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <strong class="text-indigo-700">2. Triaje (Triage):</strong> Dividir el flujo en carriles rápidos (<em>Fast-Track</em>) para casos simples y carriles expertos para complejos.
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <strong class="text-indigo-700">3. Empoderamiento (Case Manager):</strong> Unificar 3 tareas consecutivas en un solo rol con acceso integral a datos.
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <strong class="text-indigo-700">4. Eliminación de Re-trabajo:</strong> Validar datos en el formulario frontend mediante reglas síncronas antes de enviar.
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <strong class="text-indigo-700">5. Autoservicio del Cliente:</strong> Exponer portales o apps donde el propio usuario autogestione consultas y cambios.
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <strong class="text-indigo-700">6. Integración Basada en Eventos:</strong> Sustituir cargas batch nocturnas por webhooks y colas pub/sub en tiempo real.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 19,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 5: Implementación Técnica, Orquestación y Despliegue TI",
+                summary: "Traducción del modelo TO-BE a arquitectura de software, contratos OpenAPI, pruebas UAT y Rollout.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 5: Implementación Técnica y Orquestación TI</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        En la Fase 5, el diseño TO-BE deja de ser un diagrama conceptual para convertirse en software productivo y nuevos hábitos operativos. Desde la ingeniería de proyectos TI, esta fase abarca dos frentes simultáneos:
+                    </p>
+
+                    <div class="space-y-4 mb-6">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">A. Configuración y Desarrollo de Software (Low-Code BPMS + Pro-Code)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Se configuran las variables de proceso, formularios dinámicos (JSON Forms), conectores REST/SOAP hacia ERP/CRM, seguridad OAuth2/OIDC y políticas de reintento exponencial (<em>Exponential Backoff</em>) ante caídas de servicios externos.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">B. Estrategias de Despliegue (Rollout sin Disrupción)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Nunca se apaga el proceso antiguo de golpe para el 100% de la empresa. Recomendamos despliegue progresivo: <strong>Piloto Controlado</strong> (10% del tráfico o una sucursal), <strong>Ejecución en Paralelo (Shadow Mode)</strong> para comparar resultados sin riesgo financiero, y <strong>Cutover Escalonado</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-indigo-950 text-sm mb-1">Gestión de Instancias en Vuelo (In-Flight Instances)</h3>
+                        <p class="text-indigo-900/80 text-xs sm:text-sm">
+                            Un detalle crítico que solo prevén los arquitectos experimentados: ¿qué ocurre con los 2,000 trámites que iniciaron bajo la versión 1 del proceso y siguen activos el día que desplegamos la versión 2? Los motores BPMS modernos permiten versionado paralelo o planes de migración controlada de tokens.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 20,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Fase 6: Monitoreo y Control con Dashboards BAM",
+                summary: "Observabilidad de negocio en tiempo real (Business Activity Monitoring) y auditoría continua.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 6: Monitoreo y Control (BAM &amp; Observabilidad)</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Mientras el monitoreo tradicional de TI (APM como Datadog o Prometheus) vigila CPU, memoria y latencia HTTP, el <strong>BAM (Business Activity Monitoring)</strong> vigila la salud del negocio en tiempo real: <em>¿Cuántos pedidos están estancados hoy? ¿Qué porcentaje de créditos supera el SLA de 2 horas?</em>
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">Alertas Predictivas de SLA</h3>
+                            <p class="text-xs text-slate-600">Disparar notificaciones automáticas en Slack/Teams cuando una instancia consume el 75% de su tiempo límite, permitiendo actuar <em>antes</em> de incumplir al cliente.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">Pista de Auditoría Inmutable</h3>
+                            <p class="text-xs text-slate-600">Registro criptográfico de quién aprobó cada excepción, desde qué IP, a qué hora y con qué valores de entrada (esencial para normas ISO 27001, SOX y PCI-DSS).</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slate-600">
+                        Cuando los tableros BAM detectan una degradación sostenida o un cambio en el comportamiento del mercado, se dispara una nueva solicitud de cambio que reinicia el Ciclo de Vida en la <strong>Fase 1</strong>.
+                    </p>
+                `
+            },
+            {
+                id: 21,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Integración del Ciclo de Vida BPM con Marcos Ágiles (Scrum/SAFe) y DevOps",
+                summary: "Cómo evitar el efecto cascada modelando procesos de forma iterativa e incremental.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Sinergia entre BPM, Agilidad (Scrum/SAFe) y DevOps</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Existe el mito de que BPM es rígido y burocrático ("cascada"), mientras que Agile es rápido y flexible. En realidad, son completamente complementarios: <strong>BPM aporta la visión sistémica End-to-End</strong> (evitando que los equipos Scrum construyan islas desconectadas), mientras que <strong>Scrum y DevOps aportan la cadencia de entrega incremental</strong>.
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-900 text-white">
+                                <tr>
+                                    <th class="p-3">Artefacto BPM</th>
+                                    <th class="p-3">Equivalente Ágil (Scrum / SAFe)</th>
+                                    <th class="p-3">Práctica DevOps / CI-CD</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold">Mapa de Valor End-to-End</td>
+                                    <td class="p-3">Value Stream / Épica de Portafolio</td>
+                                    <td class="p-3">Métricas DORA y Value Stream Management</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold">Subproceso / Carril TO-BE</td>
+                                    <td class="p-3">Feature / Incremento de Producto (PI)</td>
+                                    <td class="p-3">Versionado de archivos <code>.bpmn</code> y <code>.dmn</code> en Git</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">Actividad / Regla de Negocio</td>
+                                    <td class="p-3">Historia de Usuario + Criterios Gherkin</td>
+                                    <td class="p-3">Pruebas unitarias automatizadas del flujo BPMN</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl">
+                        <h3 class="font-bold text-emerald-950 text-sm mb-1">Process-as-Code (Procesos como Código)</h3>
+                        <p class="text-emerald-900/80 text-xs sm:text-sm">
+                            Al almacenar los diagramas BPMN 2.0 (XML) y tablas DMN directamente en repositorios Git, los cambios en procesos pasan por <em>Pull Requests</em>, revisión de pares y pipelines CI/CD automatizados hacia ambientes QA y Producción.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 22,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Caso Práctico Ciclo de Vida (Parte 1): Logística Inversa en E-Commerce",
+                summary: "Fases 1 y 2: Identificación y Descubrimiento del caos operativo en gestión de devoluciones.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 2 · Parte 1 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fases 1 y 2: Devoluciones en E-Commerce "VeloMarket"</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        <strong>Fase 1 (Identificación):</strong> VeloMarket procesa 45,000 pedidos diarios en retail omnicanal. Durante eventos Cyber, las devoluciones suben al 14% de las ventas. El proceso de <em>Logística Inversa y Reembolso</em> fue priorizado como #1 tras registrar el peor NPS de la compañía (-18) y un costo operativo de USD $19 por devolución.
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Fase 2 (Descubrimiento AS-IS con Process Mining + Gemba)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                        Al cruzar los <em>Event Logs</em> de Zendesk (Tickets), SAP (ERP) y el WMS (Almacén), se descubrió que existían <strong>11 variantes distintas</strong> del proceso, muchas de ellas improvisadas por agentes de soporte ante la falta de visibilidad del estado del paquete en tránsito.
+                    </p>
+
+                    <ul class="space-y-2 text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200 list-disc list-inside">
+                        <li>El cliente debía llamar por teléfono para pedir una etiqueta de devolución manual.</li>
+                        <li>El almacén recibía cajas sin código RMA asociado (22% de paquetes "huérfanos" en bodega).</li>
+                        <li>Contabilidad esperaba un archivo Excel semanal de bodega para emitir notas de crédito.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 23,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Caso Práctico Ciclo de Vida (Parte 2): Análisis de Cuellos de Botella",
+                summary: "Fase 3: Cálculo detallado de tiempos de ciclo, tasas de retrabajo y tabla comparativa de ineficiencias.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 2 · Parte 2 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 3: Análisis Cuantitativo y Cualitativo de Cuellos de Botella</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El equipo de Ingeniería de Procesos descompuso el tiempo total de ciclo AS-IS (<strong>14.4 días calendario</strong> desde que el cliente solicita devolver hasta que recibe su dinero) en tiempo de procesamiento activo vs. tiempo de espera en cola:
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-900 text-white">
+                                <tr>
+                                    <th class="p-3">Etapa del Proceso</th>
+                                    <th class="p-3">Clasificación</th>
+                                    <th class="p-3">Tiempo Activo</th>
+                                    <th class="p-3">Tiempo Espera</th>
+                                    <th class="p-3">Causa Raíz (Ishikawa)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-medium">1. Solicitud y emisión etiqueta</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-bold">NVA</span></td>
+                                    <td class="p-3">12 min</td>
+                                    <td class="p-3">36 horas</td>
+                                    <td class="p-3">Backlog de tickets en Zendesk sin auto-servicio.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-medium">2. Transporte Courier a Bodega</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">BVA</span></td>
+                                    <td class="p-3">72 horas</td>
+                                    <td class="p-3">24 horas</td>
+                                    <td class="p-3">Consolidación de rutas sin notificación webhook.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-medium">3. Inspección Calidad en Almacén</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">VA</span></td>
+                                    <td class="p-3">8 min</td>
+                                    <td class="p-3">96 horas</td>
+                                    <td class="p-3">Cuello de botella: 2 inspectores para 1,200 cajas/día.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-medium">4. Conciliación y Reembolso</td>
+                                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-bold">NVA</span></td>
+                                    <td class="p-3">15 min</td>
+                                    <td class="p-3">116 horas</td>
+                                    <td class="p-3">Lotes semanales en Excel entre WMS y SAP FI.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bg-rose-50 border-l-4 border-rose-600 p-4 rounded-r-xl text-sm text-rose-950">
+                        <strong>Conclusión del Análisis:</strong> El 62% de los reclamos al Call Center ("¿Dónde está mi reembolso?") eran generados por el propio retraso interno entre Bodega y Contabilidad.
+                    </div>
+                `
+            },
+            {
+                id: 24,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Caso Práctico Ciclo de Vida (Parte 3): Rediseño Orientado a Eventos",
+                summary: "Fase 4: Aplicación de Triaje inteligente, reembolso instantáneo por reputación y arquitectura EDA.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 2 · Parte 3 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 4: Rediseño TO-BE con Arquitectura Dirigida por Eventos</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Aplicando las heurísticas de <strong>Autoservicio</strong>, <strong>Triaje</strong> y <strong>Procesamiento Basado en Eventos</strong>, se diseñó un nuevo flujo TO-BE radicalmente más ágil:
+                    </p>
+
+                    <div class="space-y-3 mb-6 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-indigo-700 block mb-1">1. Portal Self-Service y QR Dinámico (Elimina 36h de espera)</strong>
+                            <p class="text-slate-600">El cliente selecciona los ítems en la App, elige motivo y recibe al instante un código QR para entrega en puntos <em>Drop-off</em> con el RMA pre-vinculado en WMS.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-emerald-700 block mb-1">2. Triaje por Scoring de Cliente ("Reembolso Confianza")</strong>
+                            <p class="text-slate-600">Clientes con historial limpio y devoluciones menores a USD $80 reciben el reembolso en su billetera virtual <strong>en el segundo en que el courier escanea el paquete</strong> (sin esperar llegada a bodega). Esto descongestiona en un 65% la cola urgente de inspección.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-blue-700 block mb-1">3. Eliminación del Excel Semanal vía Eventos Kafka</strong>
+                            <p class="text-slate-600">Cuando el operario WMS escanea <code>QA_PASSED</code>, se publica un evento en Kafka que dispara automáticamente la API de pasarela de pagos (Stripe/Adyen) y contabiliza el asiento en SAP.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 25,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Caso Práctico Ciclo de Vida (Parte 4): Microservicios y Pruebas UAT",
+                summary: "Fase 5: Arquitectura técnica de despliegue, contratos API y pruebas de aceptación con usuarios.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 2 · Parte 4 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 5: Implementación de Microservicios y Estrategia UAT</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        La implementación técnica se ejecutó en 4 Sprints de dos semanas utilizando un orquestador de flujos conectado a tres microservicios desacoplados: <code>returns-orchestrator</code>, <code>trust-scoring-service</code> y <code>refund-ledger-adapter</code>.
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Matriz de Pruebas UAT (User Acceptance Testing)</h3>
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-800 text-white">
+                                <tr>
+                                    <th class="p-3">Escenario de Prueba</th>
+                                    <th class="p-3">Condición de Entrada</th>
+                                    <th class="p-3">Resultado Esperado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold">UAT-01: Fast-Track VIP</td>
+                                    <td class="p-3">Cliente recurrente, ítem $45, escaneo courier.</td>
+                                    <td class="p-3 text-emerald-700 font-medium">Reembolso ejecutado en &lt; 30 segundos.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold">UAT-02: Electrónica Alto Valor</td>
+                                    <td class="p-3">Laptop $1,200; requiere validación de serial IMEI.</td>
+                                    <td class="p-3 text-indigo-700 font-medium">Enrutado a inspección técnica antes de pago.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold">UAT-03: Resiliencia Caída Pasarela</td>
+                                    <td class="p-3">Timeout HTTP 504 en proveedor de pagos.</td>
+                                    <td class="p-3 text-amber-700 font-medium">Boundary Timer activa reintento con backoff sin duplicar abono.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: 26,
+                module: "Módulo 2 · Ciclo de Vida de la Gestión de Procesos",
+                title: "Caso Práctico Ciclo de Vida (Parte 5): Monitoreo Post-Producción",
+                summary: "Fase 6: Impacto medido en dashboards BAM y plan de mejora continua para la segunda iteración.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 2 · Parte 5 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Fase 6: Monitoreo BAM y Plan de Mejora Continua</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-5">
+                        Tras 60 días en producción, el tablero ejecutivo BAM (construido en Grafana + Elastic) confirmó una transformación radical en la experiencia postventa de VeloMarket:
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                            <span class="text-xs font-bold uppercase text-emerald-700">Tiempo Reembolso (70% casos)</span>
+                            <strong class="block text-2xl font-display text-slate-900 my-1">4.5 horas</strong>
+                            <span class="text-xs text-slate-600">Reducido desde 14.4 días</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
+                            <span class="text-xs font-bold uppercase text-indigo-700">Costo Unitario Devolución</span>
+                            <strong class="block text-2xl font-display text-slate-900 my-1">USD $6.20</strong>
+                            <span class="text-xs text-slate-600">Ahorro del 67% por trámite</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-center">
+                            <span class="text-xs font-bold uppercase text-blue-700">NPS Postventa</span>
+                            <strong class="block text-2xl font-display text-slate-900 my-1">+42 pts</strong>
+                            <span class="text-xs text-slate-600">Subida de +60 puntos netos</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-sm">
+                        <strong>Activación del Siguiente Ciclo (Iteración 2):</strong> El monitoreo BAM reveló que el 12% de las devoluciones de ropa eran por errores de talla. Esto disparó una nueva iniciativa en Fase 1 para integrar un recomendador de tallas con IA en el proceso comercial de compra.
+                    </div>
+                `
+            },
+
+            // ================= MÓDULO 3: CONSTRUCCIÓN Y USO DEL TABLERO CANVAS (Págs 27 - 40) =================
+            {
+                id: 27,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Introducción al Pensamiento Visual y Estrategia CANVAS en TI",
+                summary: "Por qué los planes de negocio de 80 páginas murieron y cómo los tableros visuales alinean producto, negocio y arquitectura.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Pensamiento Visual y Estrategia CANVAS en Proyectos TI</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        En la ingeniería de software y consultoría tecnológica tradicional, los proyectos iniciaban con extensos documentos de especificación (SRS) o planes de negocio estáticos que nadie leía y cuyas suposiciones resultaban falsas al contactar con el mercado real.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        Popularizado por <strong>Alexander Osterwalder e Yves Pigneur</strong> en <em>Business Model Generation</em>, el enfoque <strong>CANVAS</strong> sintetiza la lógica completa de creación, entrega y captura de valor en un único lienzo visual compartido. Para un líder de proyectos TI, el tablero CANVAS cumple tres funciones vitales:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-indigo-700 block mb-1">1. Lenguaje Común</strong>
+                            <p class="text-xs text-slate-600">Alinea en una misma mesa al CEO, al Arquitecto Cloud, al Diseñador UX y al Director Financiero sin jerga aislada.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-emerald-700 block mb-1">2. Trazabilidad de Hipótesis</strong>
+                            <p class="text-xs text-slate-600">Convierte opiniones subjetivas ("creemos que pagarán suscripción") en experimentos validables mediante MVPs.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong class="text-amber-700 block mb-1">3. Coherencia Sistémica</strong>
+                            <p class="text-xs text-slate-600">Impide diseñar arquitecturas tecnológicas millonarias (Lado Izquierdo) que no están respaldadas por ingresos reales (Lado Derecho).</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 28,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Anatomía del Business Model Canvas (BMC): Los 9 Bloques y los Dos Hemisferios",
+                summary: "Equilibrio neuro-estratégico entre el Hemisferio Derecho (Mercado/Valor) y el Hemisferio Izquierdo (Eficiencia/Infraestructura).",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Anatomía del Business Model Canvas (BMC)</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El Business Model Canvas está estructurado intencionalmente como una metáfora de los dos hemisferios del cerebro humano, divididos en el centro por la <strong>Propuesta de Valor</strong>:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                        <div class="p-5 rounded-xl border-2 border-emerald-500/30 bg-emerald-50/40">
+                            <span class="text-xs font-bold uppercase text-emerald-700 tracking-wider">Hemisferio Derecho · Deseabilidad y Mercado</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Foco en el Cliente y Monetización</h3>
+                            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li><strong>Segmentos de Clientes (CS):</strong> ¿Para quién creamos valor?</li>
+                                <li><strong>Canales (CH):</strong> ¿Cómo entregamos la solución?</li>
+                                <li><strong>Relación con Clientes (CR):</strong> ¿Cómo captamos y retenemos?</li>
+                                <li><strong>Fuentes de Ingresos (R$):</strong> ¿Cómo capturamos valor financiero?</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-xl border-2 border-indigo-500/30 bg-indigo-50/40">
+                            <span class="text-xs font-bold uppercase text-indigo-700 tracking-wider">Hemisferio Izquierdo · Factibilidad y Eficiencia</span>
+                            <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Foco en Operaciones, TI y Costos</h3>
+                            <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li><strong>Recursos Clave (KR):</strong> Activos cloud, datos, propiedad intelectual.</li>
+                                <li><strong>Actividades Clave (KA):</strong> Procesos BPM críticos (desarrollo, I+D).</li>
+                                <li><strong>Asociaciones Clave (KP):</strong> Proveedores cloud, APIs terceros.</li>
+                                <li><strong>Estructura de Costos (C$):</strong> CapEx/OpEx, nómina ingeniería.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white p-4 rounded-xl text-sm">
+                        <strong>Regla de Lectura y Diseño:</strong> Siempre se construye de <strong>Derecha a Izquierda</strong>. Primero validas que existe un problema doloroso en un segmento rentable; luego diseñas la arquitectura TI y los costos necesarios para soportarlo.
+                    </div>
+                `
+            },
+            {
+                id: 29,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Bloques 1 y 2: Segmentos de Clientes y Propuesta de Valor (VPC)",
+                summary: "Encaje Problema-Solución utilizando el Value Proposition Canvas (Jobs-to-be-Done, Pains y Gains).",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Bloques 1 y 2: Segmentos de Clientes y Propuesta de Valor</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El corazón del tablero es el encaje (<em>Fit</em>) entre el <strong>Segmento de Clientes</strong> y la <strong>Propuesta de Valor</strong>. En productos tecnológicos B2B o B2C, "todo el mundo" no es un segmento válido; debemos distinguir entre <em>Usuarios</em>, <em>Decisores de Compra (Economic Buyers)</em> y <em>Saboteadores Técnicos (ej. Seguridad TI)</em>.
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-3">Zoom Técnico: El Value Proposition Canvas (VPC)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h4 class="font-bold text-indigo-700 mb-2">Perfil del Cliente (Observación)</h4>
+                            <ul class="text-xs sm:text-sm text-slate-600 space-y-2">
+                                <li><strong>Customer Jobs (Tareas):</strong> Lo que el cliente intenta resolver funcional, social o emocionalmente.</li>
+                                <li><strong>Pains (Frustraciones):</strong> Riesgos, costos ocultos, fricción operativa o lentitud actual.</li>
+                                <li><strong>Gains (Alegrías):</strong> Ahorros de tiempo, métricas de éxito o estatus deseado.</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h4 class="font-bold text-emerald-700 mb-2">Mapa de Valor (Diseño de Producto TI)</h4>
+                            <ul class="text-xs sm:text-sm text-slate-600 space-y-2">
+                                <li><strong>Productos y Servicios:</strong> Funcionalidades core del software/plataforma.</li>
+                                <li><strong>Pain Relievers (Aliviadores):</strong> Cómo cada feature elimina un dolor específico.</li>
+                                <li><strong>Gain Creators (Creadores):</strong> Cómo el software maximiza el ROI del cliente.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 30,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Bloques 3 y 4: Canales de Distribución y Relación con Clientes",
+                summary: "Estrategias Go-to-Market, Product-Led Growth (PLG) vs. Enterprise Sales, y métricas CAC/LTV.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Bloques 3 y 4: Canales y Relación con Clientes</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Una propuesta de valor brillante fracasa si los canales de entrega son ineficientes o si el modelo de relación no es escalable financieramente.
+                    </p>
+
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Las 5 Fases de un Canal en Productos Digitales</h3>
+                    <p class="text-sm text-slate-600 mb-4">
+                        1. <strong>Conciencia (Awareness):</strong> SEO técnico, LinkedIn Ads, eventos sectoriales. &rarr; 2. <strong>Evaluación:</strong> Demos interactivas, calculadoras ROI, pruebas gratuitas. &rarr; 3. <strong>Compra:</strong> Checkout self-service con tarjeta o contrato Enterprise. &rarr; 4. <strong>Entrega:</strong> Provisionamiento SaaS multi-tenant, APIs o Apps móviles. &rarr; 5. <strong>Postventa:</strong> Soporte técnico omnicanal y Customer Success.
+                    </p>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+                        <h3 class="font-bold text-slate-900 text-sm mb-2">Tipologías de Relación con Clientes en TI</h3>
+                        <ul class="text-xs sm:text-sm text-slate-600 space-y-2 list-disc list-inside">
+                            <li><strong>Autoservicio Automatizado (PLG - Product-Led Growth):</strong> Onboarding guiado dentro del producto sin intervención humana (ideal para tickets &lt; USD $200/mes).</li>
+                            <li><strong>Asistencia Personal Dedicada (Enterprise):</strong> Account Manager y Arquitecto de Soluciones asignados para cuentas corporativas (&gt; USD $25,000/año).</li>
+                            <li><strong>Comunidades y Ecosistemas:</strong> Foros de desarrolladores, documentación abierta y marketplaces de plugins.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 31,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Bloques 5 y 6: Fuentes de Ingresos y Recursos Clave (TI/Cloud)",
+                summary: "Modelos de monetización SaaS (ARR, Usage-Based) y activos críticos de arquitectura tecnológica.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Bloques 5 y 6: Fuentes de Ingresos y Recursos Clave</h1>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                        <div class="p-5 rounded-xl border border-emerald-200 bg-white">
+                            <h3 class="font-display font-bold text-lg text-emerald-800 mb-2">Bloque 5: Fuentes de Ingresos (R$)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">Define los mecanismos de captura de valor y flujo de caja:</p>
+                            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li><strong>Suscripción Recurrente (SaaS MRR/ARR):</strong> Planes por niveles (Starter, Pro, Enterprise).</li>
+                                <li><strong>Pago por Uso (Usage-Based / API Calls):</strong> Facturación por gigabytes procesados, tokens IA o transacciones.</li>
+                                <li><strong>Licenciamiento + Servicios Profesionales:</strong> Setup inicial, integración ERP y bolsas de horas.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-xl border border-indigo-200 bg-white">
+                            <h3 class="font-display font-bold text-lg text-indigo-800 mb-2">Bloque 6: Recursos Clave (KR)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">Activos indispensables sin los cuales el modelo colapsa:</p>
+                            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                                <li><strong>Intelectuales:</strong> Código fuente propietario, modelos IA entrenados, datasets exclusivos y patentes.</li>
+                                <li><strong>Tecnológicos (Infraestructura):</strong> Clústeres Kubernetes multi-región, pipelines de datos y certificaciones SOC2/HIPAA.</li>
+                                <li><strong>Humanos:</strong> Ingenieros Senior ML/Cloud y especialistas de dominio.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl text-xs sm:text-sm text-indigo-950">
+                        <strong>Métrica Vital de Viabilidad (Unit Economics):</strong> Un modelo de ingresos SaaS es saludable cuando el Valor de Vida del Cliente (<strong>LTV</strong>) es al menos <strong>3 veces mayor</strong> que el Costo de Adquisición de Cliente (<strong>CAC</strong>), y el CAC se recupera en menos de 12 meses.
+                    </div>
+                `
+            },
+            {
+                id: 32,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Bloques 7, 8 y 9: Actividades Clave, Asociaciones y Estructura de Costos",
+                summary: "Conexión directa con procesos BPM, alianzas estratégicas cloud y gestión FinOps.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Bloques 7, 8 y 9: Operación, Ecosistema y Costos</h1>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">Bloque 7: Actividades Clave (El Puente con BPM)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Son los <strong>procesos misionales (Módulo 1)</strong> que la empresa debe ejecutar con excelencia. En compañías TI se dividen en: <em>Desarrollo continuo de plataforma (CI/CD)</em>, <em>Resolución de problemas complejos (consultoría/IA)</em> y <em>Gestión de red/ecosistema</em>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">Bloque 8: Asociaciones Clave (Key Partnerships)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Ninguna empresa TI construye todo desde cero. Incluye proveedores de nube (AWS, GCP, Azure), pasarelas de pago, proveedores de modelos fundacionales LLM y canales integradores (<em>Resellers</em>) que reducen el riesgo y aceleran el Time-to-Market.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <h3 class="font-bold text-slate-900 text-sm mb-1">Bloque 9: Estructura de Costos (Enfoque FinOps)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Diferencia entre <strong>Costos Fijos</strong> (nómina de ingeniería I+D, licencias base) y <strong>Costos Variables</strong> (consumo de GPU/inferencia IA, ancho de banda, comisiones de pago). Un modelo tecnológico escalable busca que los ingresos crezcan exponencialmente mientras los costos marginales permanecen bajos.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 33,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Variantes Especializadas: Lean Canvas y Project Canvas",
+                summary: "Adaptaciones tácticas para startups tecnológicas (Ash Maurya) y gestión de proyectos TI corporativos.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Variantes para Proyectos TI: Lean Canvas y Project Canvas</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Aunque el Business Model Canvas es el estándar para modelos de negocio completos, los líderes de proyectos TI emplean dos adaptaciones especializadas según el contexto:
+                    </p>
+
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-900 text-white">
+                                <tr>
+                                    <th class="p-3">Framework</th>
+                                    <th class="p-3">Autor / Origen</th>
+                                    <th class="p-3">Cuándo utilizarlo en TI</th>
+                                    <th class="p-3">Bloques Distintivos</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="p-3 font-bold text-indigo-700">Business Model Canvas</td>
+                                    <td class="p-3">A. Osterwalder</td>
+                                    <td class="p-3">Empresas consolidadas, nuevas unidades de negocio y plataformas B2B/B2C.</td>
+                                    <td class="p-3">Socios Clave, Actividades Clave, Recursos Clave, Relación.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold text-emerald-700">Lean Canvas</td>
+                                    <td class="p-3">Ash Maurya</td>
+                                    <td class="p-3">Startups tecnológicas y productos digitales en etapa temprana (0 a 1).</td>
+                                    <td class="p-3">Reemplaza socios/actividades por <strong>Problema, Solución, Métricas Clave y Ventaja Injusta</strong>.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-amber-700">Project Canvas</td>
+                                    <td class="p-3">Nieto-Rodriguez / PM</td>
+                                    <td class="p-3">Proyectos internos TI (migración ERP, implementación BPM) sin venta directa externa.</td>
+                                    <td class="p-3"><strong>Propósito, Alcance, Entregables, Equipo, Hitos, Riesgos y Presupuesto</strong>.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: 34,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Metodología de Facilitación: Workshops CANVAS Paso a Paso",
+                summary: "Guía práctica para dirigir sesiones ejecutivas de 3 horas: reglas de post-its, votación por puntos y síntesis.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Cómo Facilitar un Workshop CANVAS Exitoso</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Un tablero CANVAS nunca debe llenarse en solitario frente a un documento de Word. Su verdadero poder emerge en una sesión colaborativa multidisciplinaria de <strong>2.5 a 3 horas</strong> siguiendo una secuencia estricta:
+                    </p>
+
+                    <div class="space-y-3 mb-6 text-sm">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">Paso 1 · 15 min</span>
+                            <h3 class="font-bold text-slate-900">Preparación y Reglas de Post-its</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm">Una idea por nota adhesiva, máximo 5 palabras por nota, letra mayúscula legible. Código de colores obligatorio por segmento de cliente (ej. Amarillo = PyMEs, Azul = Corporativos).</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <span class="text-xs font-bold text-indigo-600 uppercase">Paso 2 · 60 min</span>
+                            <h3 class="font-bold text-slate-900">Divergencia Silenciosa (Brainwriting)</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm">Para evitar que el directivo de mayor rango (<em>HiPPO - Highest Paid Person's Opinion</em>) sesgue al grupo, cada participante escribe sus hipótesis en silencio durante 7 minutos por bloque antes de pegarlas y explicarlas.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <span class="text-xs font-bold text-emerald-600 uppercase">Paso 3 · 45 min</span>
+                            <h3 class="font-bold text-slate-900">Convergencia y Dot Voting (Votación por Puntos)</h3>
+                            <p class="text-slate-600 text-xs sm:text-sm">Se agrupan notas duplicadas (<em>Affinity Mapping</em>) y cada participante recibe 3 puntos adhesivos para priorizar las hipótesis más críticas y riesgosas del modelo.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 35,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Uso Operativo del CANVAS: De la Hipótesis al Backlog TI",
+                summary: "Cómo conectar los bloques del tablero con la arquitectura de procesos BPM y las épicas de desarrollo ágil.",
+                html: `
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Uso Operativo: Del Tablero CANVAS al Backlog de Ingeniería</h1>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        El mayor error tras un workshop CANVAS es enmarcar el tablero en la pared como un cuadro decorativo. Para operativizarlo en proyectos TI, cada bloque del CANVAS alimenta directamente un artefacto de ejecución:
+                    </p>
+
+                    <ul class="space-y-3 mb-6 text-sm text-slate-700">
+                        <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong>Propuesta de Valor + Segmentos &rarr; Product Roadmap y Épicas UX:</strong> Cada <em>Pain Reliever</em> validado se convierte en una Épica funcional del producto.
+                        </li>
+                        <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong>Actividades Clave + Canales &rarr; Arquitectura de Procesos BPMN 2.0:</strong> Los flujos de captura de clientes, provisión del servicio y soporte se modelan y automatizan mediante BPM.
+                        </li>
+                        <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong>Recursos Clave + Socios &rarr; Diagrama de Arquitectura Cloud (C4 Model):</strong> Define integraciones API con terceros, bases de datos, seguridad y topología de despliegue.
+                        </li>
+                        <li class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <strong>Hipótesis No Validadas &rarr; Test Cards (Tarjetas de Experimento):</strong> Antes de programar funciones complejas, se ejecutan pruebas de humo (<em>Smoke Tests</em>), prototipos Figma o <em>Concierge MVPs</em>.
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                id: 36,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Caso Práctico CANVAS (Parte 1): Plataforma SaaS de Telemedicina e IA",
+                summary: "Contexto de negocio, análisis de mercado y desafíos tecnológicos de 'MedPulse AI'.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 3 · Parte 1 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Contexto de Negocio: Plataforma SaaS "MedPulse AI"</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        <strong>El Desafío:</strong> Un consorcio de clínicas privadas y aseguradoras desea lanzar una plataforma SaaS B2B2C de telemedicina asistida por Inteligencia Artificial Generativa. El problema actual en la atención ambulatoria es doble: los médicos pierden el <strong>40% de su consulta digitando notas clínicas</strong> en historiales electrónicos (EHR) obsoletos, y los pacientes esperan hasta 12 días para un triaje especializado.
+                    </p>
+
+                    <div class="bg-slate-900 text-white p-5 rounded-xl space-y-2 text-sm">
+                        <h3 class="font-bold text-emerald-400">Objetivo del Proyecto TI</h3>
+                        <p class="text-slate-300">
+                            Construir y validar el modelo de negocio completo mediante el <strong>Business Model Canvas</strong> antes de comprometer USD $450,000 en desarrollo de arquitectura cloud, asegurando cumplimiento regulatorio sanitario (HIPAA / HL7 FHIR) y rentabilidad recurrente.
+                        </p>
+                    </div>
+                `
+            },
+            {
+                id: 37,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Caso Práctico CANVAS (Parte 2): Construcción del Lado Derecho (Mercado)",
+                summary: "Definición detallada de Segmentos B2B/B2C, Propuesta de Valor, Canales, Relación e Ingresos.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 3 · Parte 2 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Construcción del Lado Derecho: Valor, Clientes y Monetización</h1>
+                    
+                    <div class="space-y-4 text-sm">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <strong class="text-indigo-700 block mb-1">1. Segmentos de Clientes (CS) — Modelo Multi-Actor</strong>
+                            <p class="text-slate-600">• <strong>Pagador Principal (B2B):</strong> Redes de clínicas medianas (50–300 médicos) y aseguradoras de salud.<br>• <strong>Usuario Final:</strong> Médicos especialistas (ahorro de tiempo administrativo) y pacientes crónicos.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40">
+                            <strong class="text-emerald-800 block mb-1">2. Propuesta de Valor (VP)</strong>
+                            <p class="text-slate-700">• <strong>Triaje Inteligente 24/7:</strong> Pre-diagnóstico estructurado en 3 minutos antes de la videoconsulta.<br>• <strong>Copiloto Clínico Ambient AI:</strong> Transcripción automática de la consulta a formato SOAP estructurado e integración directa vía API HL7 FHIR al expediente médico (ahorro de 2 horas diarias por médico).</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <strong class="text-indigo-700 block mb-1">3. Canales (CH) y 4. Relación con Clientes (CR)</strong>
+                            <p class="text-slate-600">• <strong>Canales:</strong> Venta consultiva B2B a Directores Médicos, App móvil iOS/Android marca blanca para pacientes y conectores nativos en marketplaces de EHR.<br>• <strong>Relación:</strong> Customer Success dedicado para clínicas + soporte automatizado in-app.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <strong class="text-emerald-700 block mb-1">5. Fuentes de Ingresos (R$)</strong>
+                            <p class="text-slate-600">• <strong>Suscripción SaaS B2B:</strong> USD $149/mes por licencia médica activa.<br>• <strong>Fee por Uso (Pay-per-Triage):</strong> USD $0.85 por consulta de triaje IA procesada para aseguradoras.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 38,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Caso Práctico CANVAS (Parte 3): Construcción del Lado Izquierdo (TI/Operación)",
+                summary: "Definición de Recursos Cloud/IA, Actividades BPM, Asociaciones Sanitarias y Estructura FinOps.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 3 · Parte 3 de 5</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Construcción del Lado Izquierdo: Arquitectura TI y Costos</h1>
+                    
+                    <div class="space-y-4 text-sm">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <strong class="text-indigo-700 block mb-1">6. Recursos Clave (KR)</strong>
+                            <p class="text-slate-600">• Arquitectura Cloud aislada (<em>Single-Tenant VPC</em>) con cifrado AES-256 y cumplimiento HIPAA.<br>• Modelos LLM médicos fine-tuneados con guardrails clínicos anti-alucinación.<br>• Motor de interoperabilidad HL7 FHIR / API Gateway.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <strong class="text-indigo-700 block mb-1">7. Actividades Clave (KA — Procesos Core BPM)</strong>
+                            <p class="text-slate-600">• Ingeniería continua de producto y seguridad DevSecOps.<br>• Evaluación clínica continua (Human-in-the-Loop) de precisión de transcripción médica.<br>• Proceso automatizado de Onboarding e integración con sistemas HIS/EHR de cada clínica.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <strong class="text-indigo-700 block mb-1">8. Asociaciones Clave (KP)</strong>
+                            <p class="text-slate-600">• Proveedor Cloud con acuerdo BAA (AWS HealthLake / Azure Health Data Services).<br>• Proveedores de infraestructura WebRTC (videollamada encriptada de baja latencia).<br>• Colegios médicos y sociedades científicas para validación ética.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/40">
+                            <strong class="text-rose-800 block mb-1">9. Estructura de Costos (C$)</strong>
+                            <p class="text-slate-700">• <strong>Fijos (65%):</strong> Equipo core de 8 ingenieros (AI, Backend, Seguridad, Product) y auditorías anuales ISO 27001/HIPAA.<br>• <strong>Variables (35%):</strong> Costo de inferencia de tokens LLM/Whisper por minuto de audio transcrito y minutos de video WebRTC.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 39,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Caso Práctico CANVAS (Parte 4): Tablero Completo e Interactivo",
+                summary: "Visualización integral de los 9 bloques de MedPulse AI en cuadrícula clásica de Osterwalder con post-its clicables.",
+                html: `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-1">Caso de Estudio Integral 3 · Parte 4 de 5</span>
+                            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Tablero CANVAS Resultante: MedPulse AI</h1>
+                        </div>
+                        <button onclick="loadPresetCanvas(); openCanvasModal();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">
+                            Abrir en Simulador Editable &rarr;
+                        </button>
+                    </div>
+                    
+                    <p class="text-slate-600 text-sm mb-4">
+                        Haz clic sobre cualquier nota adhesiva del tablero inferior para inspeccionar su nivel de validación o abre el simulador completo para añadir tus propios post-its y exportarlos.
+                    </p>
+
+                    <!-- Embedded Interactive Read/Inspect Osterwalder Grid -->
+                    <div class="overflow-x-auto pb-2">
+                        <div class="min-w-[820px] grid grid-cols-10 grid-rows-3 gap-2.5 bg-slate-200 p-3 rounded-2xl border border-slate-300 text-xs">
+                            <!-- KP -->
+                            <div class="col-span-2 row-span-2 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Asociaciones Clave</span><span class="text-slate-400">KP</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('Validado: Contrato AWS BAA firmado')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">AWS HealthLake (HIPAA BAA)</div>
+                                    <div onclick="showToast('Validado: SDK WebRTC probado')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">Proveedor Video WebRTC</div>
+                                    <div onclick="showToast('En negociación: Alianza Sociedad Médica')" class="sticky-note cursor-pointer p-2 rounded bg-amber-100 border border-amber-300 text-amber-950 font-medium">Sociedades Médicas (Aval)</div>
+                                </div>
+                            </div>
+
+                            <!-- KA -->
+                            <div class="col-span-2 row-span-1 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Actividades Clave</span><span class="text-slate-400">KA</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('Proceso BPM: Pipeline DevSecOps')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">I+D Modelos Clínicos IA</div>
+                                    <div onclick="showToast('Proceso BPM: Integración HL7')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Integración APIs EHR</div>
+                                </div>
+                            </div>
+
+                            <!-- VP -->
+                            <div class="col-span-2 row-span-2 bg-white rounded-xl p-2.5 border-2 border-emerald-400 flex flex-col">
+                                <div class="font-bold text-emerald-900 border-b border-emerald-100 pb-1 mb-2 flex justify-between"><span>Propuesta de Valor</span><span class="text-emerald-600">VP</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('Validado en Piloto: Ahorro 1.8h/día')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Copiloto SOAP (Ahorra 40% tiempo médico)</div>
+                                    <div onclick="showToast('Validado: Triaje en 3 min')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Triaje IA 24/7 Pre-Consulta</div>
+                                    <div onclick="showToast('Requisito crítico CIO')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">Interoperabilidad HL7 FHIR</div>
+                                </div>
+                            </div>
+
+                            <!-- CR -->
+                            <div class="col-span-2 row-span-1 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Relación Clientes</span><span class="text-slate-400">CR</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('B2B Enterprise')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Customer Success Clínico</div>
+                                    <div onclick="showToast('B2C Paciente')" class="sticky-note cursor-pointer p-2 rounded bg-amber-100 border border-amber-300 text-amber-950 font-medium">Asistente Self-Service App</div>
+                                </div>
+                            </div>
+
+                            <!-- CS -->
+                            <div class="col-span-2 row-span-2 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Segmentos Clientes</span><span class="text-slate-400">CS</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('Early Adopter Validado')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Clínicas Privadas (50-300 médicos)</div>
+                                    <div onclick="showToast('Ciclo venta largo: 6 meses')" class="sticky-note cursor-pointer p-2 rounded bg-amber-100 border border-amber-300 text-amber-950 font-medium">Aseguradoras de Salud</div>
+                                    <div onclick="showToast('Usuario final')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">Pacientes Crónicos</div>
+                                </div>
+                            </div>
+
+                            <!-- KR -->
+                            <div class="col-span-2 row-span-1 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Recursos Clave</span><span class="text-slate-400">KR</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('Activo intelectual')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">Motor NLP Médico &amp; Guardrails</div>
+                                    <div onclick="showToast('Certificación obligatoria')" class="sticky-note cursor-pointer p-2 rounded bg-rose-100 border border-rose-300 text-rose-950 font-medium">Certificación HIPAA / ISO 27001</div>
+                                </div>
+                            </div>
+
+                            <!-- CH -->
+                            <div class="col-span-2 row-span-1 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Canales</span><span class="text-slate-400">CH</span></div>
+                                <div class="space-y-1.5">
+                                    <div onclick="showToast('Canal principal B2B')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Venta Directa B2B (Directores)</div>
+                                    <div onclick="showToast('Canal digital')" class="sticky-note cursor-pointer p-2 rounded bg-sky-100 border border-sky-300 text-sky-950 font-medium">App Paciente + Web Médico</div>
+                                </div>
+                            </div>
+
+                            <!-- C$ -->
+                            <div class="col-span-5 row-span-1 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Estructura de Costos</span><span class="text-rose-600">C$</span></div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div onclick="showToast('65% del OpEx mensual')" class="sticky-note cursor-pointer p-2 rounded bg-rose-100 border border-rose-300 text-rose-950 font-medium">Fijo: Nómina Ingeniería IA/Cloud + Auditoría HIPAA</div>
+                                    <div onclick="showToast('35% variable escalable')" class="sticky-note cursor-pointer p-2 rounded bg-amber-100 border border-amber-300 text-amber-950 font-medium">Variable: Tokens Inferencia LLM + Minutos WebRTC</div>
+                                </div>
+                            </div>
+
+                            <!-- R$ -->
+                            <div class="col-span-5 row-span-1 bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col">
+                                <div class="font-bold text-slate-800 border-b border-slate-100 pb-1 mb-2 flex justify-between"><span>Fuentes de Ingresos</span><span class="text-emerald-600">R$</span></div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div onclick="showToast('ARR Predecible')" class="sticky-note cursor-pointer p-2 rounded bg-emerald-100 border border-emerald-300 text-emerald-950 font-medium">Suscripción SaaS: USD $149 / médico / mes</div>
+                                    <div onclick="showToast('Ingresos transaccionales')" class="sticky-note cursor-pointer p-2 rounded bg-amber-100 border border-amber-300 text-amber-950 font-medium">Fee Uso: USD $0.85 / triaje IA asegurado</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 40,
+                module: "Módulo 3 · Construcción y Uso del Tablero CANVAS",
+                title: "Caso Práctico CANVAS (Parte 5): Validación MVP, Checklist y Despliegue GitHub",
+                summary: "Cierre ejecutivo: experimentación Lean, pivoteo basado en datos y publicación en GitHub Pages.",
+                html: `
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-2">Caso de Estudio Integral 3 · Parte 5 de 5 &amp; Cierre</span>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Validación MVP, Pivoteo y Checklist Final de Implementación</h1>
+                    
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        <strong>Resultado de la Validación de Hipótesis (MVP de 6 semanas):</strong> Al probar el tablero CANVAS con 12 clínicas piloto, se validó que los médicos amaban el Copiloto SOAP (retención del 92%), pero las aseguradoras tardaban más de 9 meses en aprobar contratos. El equipo ejecutó un <strong>pivoteo de enfoque (Zoom-In Pivot)</strong>: concentrar el 100% de la fuerza comercial inicial en clínicas medianas con ciclo de cierre de 45 días.
+                    </p>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 mb-6">
+                        <h3 class="font-display font-bold text-slate-900 text-base mb-3">Checklist Maestro del Experto en Proyectos TI (BPM + Lifecycle + CANVAS)</h3>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> <span><strong>Estrategia Validada:</strong> El Business Model Canvas demuestra encaje Problema-Solución y Unit Economics positivos (LTV/CAC &gt; 3).</span></li>
+                            <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> <span><strong>Gobierno Asignado:</strong> Cada proceso misional cuenta con un <em>Process Owner</em> de negocio y KPIs claros (Cycle Time, PCE, FPY).</span></li>
+                            <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> <span><strong>Modelado Estándar:</strong> Flujos AS-IS y TO-BE documentados en BPMN 2.0 validable, eliminando desperdicios NVA y cuellos de botella.</span></li>
+                            <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> <span><strong>Arquitectura Resiliente:</strong> Orquestación mediante APIs/Eventos, manejo de excepciones y observabilidad BAM en tiempo real.</span></li>
+                            <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> <span><strong>Adopción Humana:</strong> Plan ADKAR de gestión del cambio ejecutado junto al despliegue ágil.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-bold text-lg mb-1">¿Listo para publicar esta aplicación en GitHub Pages?</h3>
+                            <p class="text-xs sm:text-sm text-slate-300">Descarga el archivo <code>README.md</code> y el código limpio listo para subir a tu repositorio público.</p>
+                        </div>
+                        <button onclick="openGithubModal()" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shrink-0 shadow-lg transition-all cursor-pointer">
+                            Obtener Paquete GitHub
+                        </button>
+                    </div>
+                `
+            }
+        ];
+
+        // ============================================================================
+        // APPLICATION STATE & NAVIGATION ENGINE (40 PAGES + HASH ROUTING)
+        // ============================================================================
+        let currentPage = 1;
+
+        function initApp() {
+            renderSidebarTOC();
+            populatePageSelector();
+            setupSearchListeners();
+            loadInteractiveCanvasState();
+
+            // Read initial page from URL hash (#page-1 to #page-40)
+            const hash = window.location.hash;
+            const match = hash.match(/^#page-(\d+)$/);
+            if (match) {
+                const target = parseInt(match[1], 10);
+                if (target >= 1 && target <= PAGES_DATA.length) {
+                    currentPage = target;
+                }
+            }
+            renderPage(currentPage, false);
+
+            // Listen to browser back/forward buttons
+            window.addEventListener('hashchange', () => {
+                const h = window.location.hash;
+                const m = h.match(/^#page-(\d+)$/);
+                if (m) {
+                    const p = parseInt(m[1], 10);
+                    if (p >= 1 && p <= PAGES_DATA.length && p !== currentPage) {
+                        renderPage(p, false);
+                    }
+                }
+            });
+
+            // Mobile sidebar toggles
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const sidebar = document.getElementById('sidebarNav');
+            const backdrop = document.getElementById('sidebarBackdrop');
+
+            mobileBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+                backdrop.classList.toggle('hidden');
+            });
+
+            backdrop.addEventListener('click', closeMobileSidebar);
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('sidebarNav').classList.add('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.add('hidden');
+        }
+
+        function navigatePage(pageNum) {
+            if (pageNum < 1 || pageNum > PAGES_DATA.length) return;
+            renderPage(pageNum, true);
+            closeMobileSidebar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderPage(pageNum, updateHash = true) {
+            currentPage = pageNum;
+            const page = PAGES_DATA[pageNum - 1];
+
+            if (updateHash) {
+                history.pushState(null, '', `#page-${pageNum}`);
+            }
+
+            // Update Breadcrumb
+            document.getElementById('breadcrumbModule').innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">${page.module}</span>
+                <span class="text-slate-400 hidden sm:inline">/</span>
+                <span class="text-slate-500 hidden sm:inline">Página ${page.id} de 40</span>
+            `;
+
+            // Render Main Article Content
+            const container = document.getElementById('pageContentContainer');
+            container.innerHTML = `
+                <div class="mb-6 pb-4 border-b border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                    <span>PLAYBOOK EJECUTIVO TI · SECCIÓN ${String(page.id).padStart(2, '0')}</span>
+                    <span>Lectura estimada: 3 min</span>
+                </div>
+                <div class="prose-custom">
+                    ${page.html}
+                </div>
+            `;
+
+            // Update Selectors, Progress Bar & Buttons
+            document.getElementById('pageSelector').value = pageNum;
+            document.getElementById('bottomPageIndicator').textContent = `${pageNum} de ${PAGES_DATA.length}`;
+            document.getElementById('sidebarPageBadge').textContent = `${pageNum} / ${PAGES_DATA.length}`;
+            document.getElementById('prevPageBtn').disabled = (pageNum === 1);
+            document.getElementById('nextPageBtn').disabled = (pageNum === PAGES_DATA.length);
+
+            const progressPercent = (pageNum / PAGES_DATA.length) * 100;
+            document.getElementById('readingProgressBar').style.width = `${progressPercent}%`;
+
+            // Highlight Active TOC Item
+            document.querySelectorAll('.toc-item').forEach(el => {
+                const id = parseInt(el.dataset.pageId, 10);
+                if (id === pageNum) {
+                    el.classList.add('bg-indigo-50', 'text-indigo-700', 'font-semibold', 'border-indigo-600');
+                    el.classList.remove('text-slate-600', 'hover:bg-slate-50', 'border-transparent');
+                    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } else {
+                    el.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-semibold', 'border-indigo-600');
+                    el.classList.add('text-slate-600', 'hover:bg-slate-50', 'border-transparent');
+                }
+            });
+        }
+
+        function renderSidebarTOC(filterText = '') {
+            const tocContainer = document.getElementById('tocContainer');
+            const query = filterText.toLowerCase().trim();
+
+            const modules = [
+                { name: "Módulo 1: Gestión de Procesos (BPM)", range: [1, 12], color: "text-indigo-600" },
+                { name: "Módulo 2: Ciclo de Vida BPM", range: [13, 26], color: "text-blue-600" },
+                { name: "Módulo 3: Tablero CANVAS TI", range: [27, 40], color: "text-emerald-600" }
+            ];
+
+            let html = '';
+            modules.forEach(mod => {
+                const items = PAGES_DATA.filter(p => 
+                    p.id >= mod.range[0] && p.id <= mod.range[1] &&
+                    (!query || p.title.toLowerCase().includes(query) || p.summary.toLowerCase().includes(query) || String(p.id) === query)
+                );
+
+                if (items.length > 0) {
+                    html += `
+                        <div>
+                            <div class="px-2 mb-1.5 text-[11px] font-bold uppercase tracking-wider ${mod.color}">${mod.name}</div>
+                            <div class="space-y-0.5">
+                                ${items.map(p => `
+                                    <button onclick="navigatePage(${p.id})" data-page-id="${p.id}" class="toc-item w-full text-left px-2.5 py-2 rounded-lg text-xs border-l-2 border-transparent text-slate-600 hover:bg-slate-50 transition-colors flex items-start gap-2 cursor-pointer">
+                                        <span class="font-mono text-[11px] opacity-60 shrink-0 mt-0.5">${String(p.id).padStart(2, '0')}.</span>
+                                        <span class="line-clamp-2 leading-snug">${p.title}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            tocContainer.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">No se encontraron páginas con "${filterText}"</p>`;
+        }
+
+        function populatePageSelector() {
+            const select = document.getElementById('pageSelector');
+            select.innerHTML = PAGES_DATA.map(p => 
+                `<option value="${p.id}">Pág ${p.id}: ${p.title.substring(0, 42)}${p.title.length > 42 ? '...' : ''}</option>`
+            ).join('');
+            select.addEventListener('change', (e) => navigatePage(parseInt(e.target.value, 10)));
+        }
+
+        function setupSearchListeners() {
+            const globalInput = document.getElementById('globalSearchInput');
+            const dropdown = document.getElementById('searchResultsDropdown');
+            const mobileInput = document.getElementById('mobileSearchInput');
+
+            globalInput.addEventListener('input', (e) => {
+                const q = e.target.value.toLowerCase().trim();
+                if (!q) {
+                    dropdown.classList.add('hidden');
+                    return;
+                }
+                const matches = PAGES_DATA.filter(p => 
+                    p.title.toLowerCase().includes(q) || 
+                    p.summary.toLowerCase().includes(q) || 
+                    p.html.toLowerCase().includes(q)
+                ).slice(0, 8);
+
+                if (matches.length === 0) {
+                    dropdown.innerHTML = `<div class="p-4 text-xs text-slate-500">Sin resultados para "${e.target.value}"</div>`;
+                } else {
+                    dropdown.innerHTML = matches.map(m => `
+                        <button onclick="navigatePage(${m.id}); document.getElementById('searchResultsDropdown').classList.add('hidden'); document.getElementById('globalSearchInput').value='';" class="w-full text-left p-3 hover:bg-indigo-50 transition-colors block cursor-pointer">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-indigo-600 mb-0.5">
+                                <span>PÁGINA ${m.id}</span>
+                                <span>${m.module.split('·')[0]}</span>
+                            </div>
+                            <div class="text-xs font-bold text-slate-900">${m.title}</div>
+                            <div class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${m.summary}</div>
+                        </button>
+                    `).join('');
+                }
+                dropdown.classList.remove('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!globalInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            mobileInput.addEventListener('input', (e) => {
+                renderSidebarTOC(e.target.value);
+            });
+        }
+
+        // ============================================================================
+        // INTERACTIVE BUSINESS MODEL CANVAS SIMULATOR
+        // ============================================================================
+        const DEFAULT_CANVAS_DATA = {
+            kp: [
+                { text: "AWS HealthLake (HIPAA BAA)", color: "sky" },
+                { text: "Proveedor SDK Video WebRTC", color: "sky" },
+                { text: "Sociedades Médicas (Aval Clínico)", color: "amber" }
+            ],
+            ka: [
+                { text: "Entrenamiento & Guardrails LLM Clínico", color: "sky" },
+                { text: "Integración APIs HL7 FHIR con Clínicas", color: "emerald" }
+            ],
+            kr: [
+                { text: "Motor NLP Médico Propietario", color: "sky" },
+                { text: "Certificación Seguridad HIPAA / ISO 27001", color: "rose" }
+            ],
+            vp: [
+                { text: "Copiloto SOAP: Ahorra 40% tiempo médico", color: "emerald" },
+                { text: "Triaje Inteligente 24/7 en 3 minutos", color: "emerald" },
+                { text: "Cero digitación manual en EHR", color: "sky" }
+            ],
+            cr: [
+                { text: "Customer Success Dedicado B2B", color: "emerald" },
+                { text: "Onboarding Guiado Self-Service", color: "amber" }
+            ],
+            ch: [
+                { text: "Venta Consultiva a Directores Médicos", color: "emerald" },
+                { text: "App Paciente iOS/Android & Web Médico", color: "sky" }
+            ],
+            cs: [
+                { text: "Clínicas Privadas (50–300 médicos)", color: "emerald" },
+                { text: "Aseguradoras de Salud (B2B2C)", color: "amber" },
+                { text: "Pacientes Ambulatorios Crónicos", color: "sky" }
+            ],
+            cst: [
+                { text: "Fijo (65%): Equipo Ingeniería IA/Cloud & Auditorías", color: "rose" },
+                { text: "Variable (35%): Tokens Inferencia LLM & Minutos WebRTC", color: "amber" }
+            ],
+            rs: [
+                { text: "Suscripción SaaS: USD $149 / médico / mes", color: "emerald" },
+                { text: "Fee Uso: USD $0.85 / triaje IA procesado", color: "amber" }
+            ]
+        };
+
+        let canvasState = JSON.parse(JSON.stringify(DEFAULT_CANVAS_DATA));
+        let selectedNoteColor = 'amber';
+
+        function loadInteractiveCanvasState() {
+            try {
+                const saved = localStorage.getItem('enterprise_bmc_state_v1');
+                if (saved) canvasState = JSON.parse(saved);
+            } catch (e) { /* Ignore storage restrictions */ }
+            renderInteractiveCanvasGrid();
+        }
+
+        function saveInteractiveCanvasState() {
+            try {
+                localStorage.setItem('enterprise_bmc_state_v1', JSON.stringify(canvasState));
+            } catch (e) { /* Ignore */ }
+        }
+
+        function selectNoteColor(color) {
+            selectedNoteColor = color;
+            ['amber', 'emerald', 'sky', 'rose'].forEach(c => {
+                const btn = document.getElementById(`color-${c}`);
+                if (c === color) {
+                    btn.classList.add('border-2', 'border-slate-900', 'scale-110');
+                } else {
+                    btn.classList.remove('border-2', 'border-slate-900', 'scale-110');
+                }
+            });
+        }
+
+        function addInteractiveNote() {
+            const block = document.getElementById('simBlockSelect').value;
+            const input = document.getElementById('simNoteInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            canvasState[block].push({ text, color: selectedNoteColor });
+            input.value = '';
+            saveInteractiveCanvasState();
+            renderInteractiveCanvasGrid();
+            showToast('Nota adhesiva añadida al tablero');
+        }
+
+        function removeInteractiveNote(block, index) {
+            canvasState[block].splice(index, 1);
+            saveInteractiveCanvasState();
+            renderInteractiveCanvasGrid();
+        }
+
+        function loadPresetCanvas() {
+            canvasState = JSON.parse(JSON.stringify(DEFAULT_CANVAS_DATA));
+            saveInteractiveCanvasState();
+            renderInteractiveCanvasGrid();
+            showToast('Caso MedPulse AI cargado en el simulador');
+        }
+
+        function clearInteractiveCanvas() {
+            Object.keys(canvasState).forEach(k => canvasState[k] = []);
+            saveInteractiveCanvasState();
+            renderInteractiveCanvasGrid();
+            showToast('Tablero CANVAS limpiado');
+        }
+
+        function renderInteractiveCanvasGrid() {
+            const grid = document.getElementById('interactiveCanvasGrid');
+            if (!grid) return;
+
+            const colorClasses = {
+                amber: 'bg-amber-100 border-amber-300 text-amber-950',
+                emerald: 'bg-emerald-100 border-emerald-300 text-emerald-950',
+                sky: 'bg-sky-100 border-sky-300 text-sky-950',
+                rose: 'bg-rose-100 border-rose-300 text-rose-950'
+            };
+
+            const renderNotes = (blockKey) => {
+                const notes = canvasState[blockKey] || [];
+                if (notes.length === 0) return `<p class="text-[11px] text-slate-400 italic py-2">Sin notas aún...</p>`;
+                return notes.map((n, idx) => `
+                    <div class="sticky-note group relative p-2 pr-6 rounded-lg border text-xs font-medium leading-snug ${colorClasses[n.color] || colorClasses.amber}">
+                        ${n.text}
+                        <button onclick="removeInteractiveNote('${blockKey}', ${idx})" title="Eliminar nota" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 text-slate-600 hover:text-rose-700 font-bold cursor-pointer">&times;</button>
+                    </div>
+                `).join('');
+            };
+
+            grid.innerHTML = `
+                <!-- KP -->
+                <div class="col-span-2 row-span-2 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>1. Asociaciones Clave</span><span class="text-slate-400">KP</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('kp')}</div>
+                </div>
+                <!-- KA -->
+                <div class="col-span-2 row-span-1 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>2. Actividades Clave</span><span class="text-slate-400">KA</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('ka')}</div>
+                </div>
+                <!-- VP -->
+                <div class="col-span-2 row-span-2 bg-white rounded-xl p-3 border-2 border-emerald-500 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-emerald-900 border-b border-emerald-100 pb-1.5 mb-2 flex justify-between"><span>4. Propuesta de Valor</span><span class="text-emerald-600">VP</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('vp')}</div>
+                </div>
+                <!-- CR -->
+                <div class="col-span-2 row-span-1 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>5. Relación Clientes</span><span class="text-slate-400">CR</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('cr')}</div>
+                </div>
+                <!-- CS -->
+                <div class="col-span-2 row-span-2 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>7. Segmentos Clientes</span><span class="text-slate-400">CS</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('cs')}</div>
+                </div>
+                <!-- KR -->
+                <div class="col-span-2 row-span-1 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>3. Recursos Clave</span><span class="text-slate-400">KR</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('kr')}</div>
+                </div>
+                <!-- CH -->
+                <div class="col-span-2 row-span-1 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>6. Canales</span><span class="text-slate-400">CH</span></div>
+                    <div class="space-y-2 flex-1">${renderNotes('ch')}</div>
+                </div>
+                <!-- C$ -->
+                <div class="col-span-5 row-span-1 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>8. Estructura de Costos</span><span class="text-rose-600">C$</span></div>
+                    <div class="grid grid-cols-2 gap-2">${renderNotes('cst')}</div>
+                </div>
+                <!-- R$ -->
+                <div class="col-span-5 row-span-1 bg-white rounded-xl p-3 border border-slate-300 shadow-2xs flex flex-col">
+                    <div class="font-bold text-xs text-slate-800 border-b border-slate-100 pb-1.5 mb-2 flex justify-between"><span>9. Fuentes de Ingresos</span><span class="text-emerald-600">R$</span></div>
+                    <div class="grid grid-cols-2 gap-2">${renderNotes('rs')}</div>
+                </div>
+            `;
+        }
+
+        function exportCanvasJSON() {
+            const blob = new Blob([JSON.stringify(canvasState, null, 2)], { type: 'application/json' });
+            triggerDownload(blob, 'business-model-canvas.json');
+            showToast('Tablero exportado en formato JSON');
+        }
+
+        function exportCanvasMarkdown() {
+            const titles = {
+                kp: '1. Asociaciones Clave (KP)',
+                ka: '2. Actividades Clave (KA)',
+                kr: '3. Recursos Clave (KR)',
+                vp: '4. Propuesta de Valor (VP)',
+                cr: '5. Relación con Clientes (CR)',
+                ch: '6. Canales (CH)',
+                cs: '7. Segmentos de Clientes (CS)',
+                cst: '8. Estructura de Costos (C$)',
+                rs: '9. Fuentes de Ingresos (R$)'
+            };
+            let md = `# Business Model Canvas — Exportación Ejecutiva\n\n`;
+            Object.keys(titles).forEach(k => {
+                md += `## ${titles[k]}\n`;
+                if (canvasState[k].length === 0) md += `- *(Sin elementos)*\n`;
+                canvasState[k].forEach(item => {
+                    md += `- **[${item.color.toUpperCase()}]** ${item.text}\n`;
+                });
+                md += `\n`;
+            });
+            const blob = new Blob([md], { type: 'text/markdown' });
+            triggerDownload(blob, 'business-model-canvas.md');
+            showToast('Tablero exportado en Markdown (.md)');
+        }
+
+        // ============================================================================
+        // MODALS, CLIPBOARD & GITHUB DOWNLOAD UTILITIES
+        // ============================================================================
+        function openCanvasModal() {
+            renderInteractiveCanvasGrid();
+            document.getElementById('canvasModal').classList.remove('hidden');
+        }
+        function closeCanvasModal() {
+            document.getElementById('canvasModal').classList.add('hidden');
+        }
+
+        function openGithubModal() {
+            document.getElementById('githubModal').classList.remove('hidden');
+        }
+        function closeGithubModal() {
+            document.getElementById('githubModal').classList.add('hidden');
+        }
+
+        function copyShareLink() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Enlace directo copiado: #page-${currentPage}`);
+        }
+
+        function downloadReadmeFile() {
+            const readmeContent = `# Playbook Ejecutivo TI: BPM, Ciclo de Vida y Estrategia CANVAS
+
+Aplicación web interactiva de **40 páginas** diseñada como manual de consultoría ejecutiva y referencia técnica para Arquitectos Empresariales, Project Managers y Líderes de Transformación Digital.
+
+## Contenido del Manual (40 Páginas)
+- **Módulo 1 (Págs. 1–12):** Gestión de Procesos de Negocio (BPM), Notación BPMN 2.0, Process Mining, OCM y Caso Práctico Fintech.
+- **Módulo 2 (Págs. 13–26):** Ciclo de Vida BPM de 6 Fases, Teoría de Colas, Integración Scrum/DevOps y Caso Práctico Logística Inversa.
+- **Módulo 3 (Págs. 27–40):** Construcción y Uso del Business Model Canvas, Lean/Project Canvas, Simulador Interactivo y Caso Práctico SaaS Salud IA.
+
+## Despliegue en GitHub Pages
+1. Sube \`index.html\` y \`README.md\` a la raíz de tu repositorio en GitHub.
+2. Ingresa a **Settings > Pages**.
+3. Selecciona la rama \`main\` y carpeta \`/ (root)\` y haz clic en **Save**.
+4. Tu sitio estará publicado en \`https://<tu-usuario>.github.io/<nombre-repo>/\`.
+`;
+            const blob = new Blob([readmeContent], { type: 'text/markdown' });
+            triggerDownload(blob, 'README.md');
+            showToast('README.md descargado');
+        }
+
+        function downloadCleanHtmlFile() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            triggerDownload(blob, 'index.html');
+            showToast('Archivo index.html listo para GitHub Pages descargado');
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // Initialize on DOM ready
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
